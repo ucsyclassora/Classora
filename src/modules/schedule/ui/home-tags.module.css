@@ -1,0 +1,15 @@
+.screen { display: grid; gap: 1.25rem; width: 100%; max-width: 48rem; }
+.group { display: grid; gap: 0.5rem; }
+.heading { font-size: 1.1rem; margin: 0; }
+.list { display: grid; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.tag { border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
+.toggle {
+  display: grid; gap: 0.15rem; width: 100%; min-height: 44px; padding: 0.7rem 0.9rem;
+  text-align: start; background: transparent; color: var(--color-text); border: 0; cursor: pointer; font: inherit;
+}
+.toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.title { font-weight: 600; overflow-wrap: anywhere; }
+.meta, .summary { color: var(--color-text-muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.badge { justify-self: start; font-size: 0.75rem; border: 1px solid var(--color-border); border-radius: 999px; padding: 0 0.5rem; }
+.details { padding: 0 0.9rem 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.state { color: var(--color-text-muted); }

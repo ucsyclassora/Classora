@@ -1,0 +1,66 @@
+== /home/claude/work/base
+PASS - learning views: safety > renders user content as escaped text and external links with rel=noopener noreferrer
+PASS - learning views: safety > shows the Burmese UI when the locale is my
+PASS - submission form states > shows the reason instead of a form when the assignment is not accepting
+PASS - submission form states > renders an accessible labelled textarea when open
+PASS - version history and grades > lists versions newest first and flags late ones
+PASS - version history and grades > shows the empty state when nothing is submitted
+PASS - version history and grades > shows released grades without grader identity, and the stale warning
+PASS - version history and grades > shows "no grade" before release
+PASS - assignment detail and review > hides the submit form when no submit action is provided (e.g. staff who are not enrolled)
+PASS - assignment detail and review > review blocks grading of your own work
+PASS - assignment detail and review > review asks for a reason only when revising an existing grade
+PASS - page failure states > maps codes to the right required state without leaking raw errors
+PASS - notes views > lists notes with scope tabs, the privacy notice and an empty state
+PASS - notes views > a non-owner sees a read-only escaped note without the editor or share controls
+PASS - notes views > the owner of a shared note sees recipients to choose, or an honest notice when no directory exists
+PASS - notes views > archived notes are read only for the owner too
+PASS - notes views > failure states and catalogs
+PASS - ActionForm render (server-side smoke test) > every visible control has an associated label, and hints are linked with aria-describedby
+PASS - ActionForm render (server-side smoke test) > hidden fields are real hidden inputs with their value; the submit button is a real button
+PASS - ActionForm render (server-side smoke test) > renders in both locales without throwing
+PASS - identity message catalog > has a non-empty English and Burmese string for every key (placeholders preserved)
+PASS - identity message catalog > Burmese strings are real Myanmar-script text (Unicode block), not copies of the English
+PASS - identity message catalog > falls back from the module catalog to the shared catalog and then to the key
+PASS - identity message catalog > maps errors to our own keys, shared keys, or a stable per-code key — never raw database text
+PASS - landingPathFor > approved -> classroom, onboarding statuses -> status page, disabled -> none
+PASS - safeNextPath (open-redirect guard) > keeps same-origin paths
+PASS - safeNextPath (open-redirect guard) > rejects absolute, protocol-relative, backslash and control-character values
+PASS - keyset cursor > round-trips
+PASS - keyset cursor > rejects forged cursors, including filter-injection attempts
+
+29 passed, 0 failed
+exit 0
+== /home/claude/work/repo
+PASS - learning views: safety > renders user content as escaped text and external links with rel=noopener noreferrer
+PASS - learning views: safety > shows the Burmese UI when the locale is my
+PASS - submission form states > shows the reason instead of a form when the assignment is not accepting
+PASS - submission form states > renders an accessible labelled textarea when open
+PASS - version history and grades > lists versions newest first and flags late ones
+PASS - version history and grades > shows the empty state when nothing is submitted
+PASS - version history and grades > shows released grades without grader identity, and the stale warning
+PASS - version history and grades > shows "no grade" before release
+PASS - assignment detail and review > hides the submit form when no submit action is provided (e.g. staff who are not enrolled)
+PASS - assignment detail and review > review blocks grading of your own work
+PASS - assignment detail and review > review asks for a reason only when revising an existing grade
+PASS - page failure states > maps codes to the right required state without leaking raw errors
+PASS - notes views > lists notes with scope tabs, the privacy notice and an empty state
+PASS - notes views > a non-owner sees a read-only escaped note without the editor or share controls
+PASS - notes views > the owner of a shared note sees recipients to choose, or an honest notice when no directory exists
+PASS - notes views > archived notes are read only for the owner too
+PASS - notes views > failure states and catalogs
+PASS - ActionForm render (server-side smoke test) > every visible control has an associated label, and hints are linked with aria-describedby
+PASS - ActionForm render (server-side smoke test) > hidden fields are real hidden inputs with their value; the submit button is a real button
+PASS - ActionForm render (server-side smoke test) > renders in both locales without throwing
+PASS - identity message catalog > has a non-empty English and Burmese string for every key (placeholders preserved)
+PASS - identity message catalog > Burmese strings are real Myanmar-script text (Unicode block), not copies of the English
+PASS - identity message catalog > falls back from the module catalog to the shared catalog and then to the key
+PASS - identity message catalog > maps errors to our own keys, shared keys, or a stable per-code key — never raw database text
+PASS - landingPathFor > approved -> classroom, onboarding statuses -> status page, disabled -> none
+PASS - safeNextPath (open-redirect guard) > keeps same-origin paths
+PASS - safeNextPath (open-redirect guard) > rejects absolute, protocol-relative, backslash and control-character values
+PASS - keyset cursor > round-trips
+PASS - keyset cursor > rejects forged cursors, including filter-injection attempts
+
+29 passed, 0 failed
+exit 0

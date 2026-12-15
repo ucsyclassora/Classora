@@ -1,0 +1,7 @@
+.next
+node_modules
+coverage
+supabase/migrations
+package-lock.json
+docs/architecture/source
+docs/integration/ROUTE_TABLE.md

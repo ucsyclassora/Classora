@@ -1,0 +1,84 @@
+PASS - home greets the signed-in user 
+PASS - unknown tag tone still renders 
+PASS - feed title is text, not HTML 
+PASS - no detail request before expand 
+PASS - expand sets aria-expanded and loads detail 
+PASS - detail is cached on re-expand 
+PASS - script in body is inert 
+PASS - composer posts with an Idempotency-Key 
+PASS - user menu closes on Escape, focus returns 
+PASS - language switch updates <html lang> 
+PASS - member sees no composer button 
+PASS - member sees no manage nav group 
+PASS - notepad autosaves 
+PASS - 409 shows both versions without overwriting 
+PASS - keep mine saves over server copy on request 
+PASS - offline state is shown, text kept 
+PASS - Escape closes notepad, focus returns to button 
+PASS - unsaved text is buffered in sessionStorage 
+PASS - mobile drawer lists About 
+PASS - drawer closes on Escape 
+PASS - shared target offers no Private radio 
+PASS - upload init carries sharing and purpose 
+PASS - uploaded file is attached with Idempotency-Key 
+PASS - private file cannot be attached to a shared target 
+PASS - existing public file attaches 
+PASS - detach removes the row 
+PASS - private note: disabled Private is not silently swapped for Public 
+PASS - private note: offers Connect link 
+PASS - submission with only a file sends its fileId 
+PASS - chat message carries attachmentFileIds 
+PASS - draft attachments clear after send 
+PASS - announcement notification links Home 
+PASS - old broadcast form is gone 
+PASS - drive page has one h1 
+PASS - connect navigates to the https authorization URL 
+PASS - disconnect asks first 
+PASS - disconnect updates status 
+PASS - Telegram link: url, new tab, noopener 
+PASS - Gmail link is mailto 
+PASS - copy button reports an outcome 
+PASS - logo has alt text and loaded 
+PASS - 320px no horizontal overflow en / 
+PASS - no raw i18n keys en / 
+PASS - 320px no horizontal overflow en /about 
+PASS - no raw i18n keys en /about 
+PASS - 320px no horizontal overflow en /drive 
+PASS - no raw i18n keys en /drive 
+PASS - 320px no horizontal overflow en /files 
+PASS - no raw i18n keys en /files 
+PASS - 320px no horizontal overflow en /lessons/x 
+PASS - no raw i18n keys en /lessons/x 
+PASS - 320px no horizontal overflow en /edit/x 
+PASS - no raw i18n keys en /edit/x 
+PASS - 320px no horizontal overflow en /assignments/x 
+PASS - no raw i18n keys en /assignments/x 
+PASS - 320px no horizontal overflow en /notes/x 
+PASS - no raw i18n keys en /notes/x 
+PASS - 320px no horizontal overflow en /chat 
+PASS - no raw i18n keys en /chat 
+PASS - 320px no horizontal overflow en /notifications 
+PASS - no raw i18n keys en /notifications 
+PASS - 320px no horizontal overflow my / 
+PASS - no raw i18n keys my / 
+PASS - 320px no horizontal overflow my /about 
+PASS - no raw i18n keys my /about 
+PASS - 320px no horizontal overflow my /drive 
+PASS - no raw i18n keys my /drive 
+PASS - 320px no horizontal overflow my /files 
+PASS - no raw i18n keys my /files 
+PASS - 320px no horizontal overflow my /lessons/x 
+PASS - no raw i18n keys my /lessons/x 
+PASS - 320px no horizontal overflow my /edit/x 
+PASS - no raw i18n keys my /edit/x 
+PASS - 320px no horizontal overflow my /assignments/x 
+PASS - no raw i18n keys my /assignments/x 
+PASS - 320px no horizontal overflow my /notes/x 
+PASS - no raw i18n keys my /notes/x 
+PASS - 320px no horizontal overflow my /chat 
+PASS - no raw i18n keys my /chat 
+PASS - 320px no horizontal overflow my /notifications 
+PASS - no raw i18n keys my /notifications 
+
+81 passed, 0 failed
+console/page errors: 0

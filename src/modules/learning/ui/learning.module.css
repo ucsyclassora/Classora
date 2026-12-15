@@ -1,0 +1,121 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  justify-content: space-between;
+}
+.title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.muted {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  font-size: 0.8rem;
+}
+.badgeWarn {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.badgeOk {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+.field {
+  display: grid;
+  gap: 4px;
+}
+.input,
+.textarea,
+.select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+.textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+.form {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+}
+.link {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.alertError {
+  color: var(--color-danger);
+}
+.alertOk {
+  color: var(--color-success);
+}
+.body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+.tableWrap {
+  overflow-x: auto;
+}
+.stat {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.dd {
+  margin: 0;
+}

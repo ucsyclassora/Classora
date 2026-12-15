@@ -1,0 +1,45 @@
+import { z } from 'zod';
+
+/** Branded UUID schema factory: a `UserId` cannot be passed where a `FileId` is expected. */
+const id = <B extends string>(_brand: B) => z.string().uuid().brand<B>();
+
+export const UserId = id('UserId');
+export type UserId = z.infer<typeof UserId>;
+export const AcademicYearId = id('AcademicYearId');
+export type AcademicYearId = z.infer<typeof AcademicYearId>;
+export const SubjectId = id('SubjectId');
+export type SubjectId = z.infer<typeof SubjectId>;
+export const MembershipId = id('MembershipId');
+export type MembershipId = z.infer<typeof MembershipId>;
+export const LessonId = id('LessonId');
+export type LessonId = z.infer<typeof LessonId>;
+export const AssignmentId = id('AssignmentId');
+export type AssignmentId = z.infer<typeof AssignmentId>;
+export const SubmissionId = id('SubmissionId');
+export type SubmissionId = z.infer<typeof SubmissionId>;
+export const SubmissionVersionId = id('SubmissionVersionId');
+export type SubmissionVersionId = z.infer<typeof SubmissionVersionId>;
+export const GradeId = id('GradeId');
+export type GradeId = z.infer<typeof GradeId>;
+export const NoteId = id('NoteId');
+export type NoteId = z.infer<typeof NoteId>;
+export const FileId = id('FileId');
+export type FileId = z.infer<typeof FileId>;
+export const FolderId = id('FolderId');
+export type FolderId = z.infer<typeof FolderId>;
+export const ConversationId = id('ConversationId');
+export type ConversationId = z.infer<typeof ConversationId>;
+export const MessageId = id('MessageId');
+export type MessageId = z.infer<typeof MessageId>;
+export const EventId = id('EventId');
+export type EventId = z.infer<typeof EventId>;
+export const NotificationId = id('NotificationId');
+export type NotificationId = z.infer<typeof NotificationId>;
+export const ArchiveRunId = id('ArchiveRunId');
+export type ArchiveRunId = z.infer<typeof ArchiveRunId>;
+export const AnnouncementId = id('AnnouncementId');
+export type AnnouncementId = z.infer<typeof AnnouncementId>;
+export const AttachmentId = id('AttachmentId');
+export type AttachmentId = z.infer<typeof AttachmentId>;
+export const DriveConnectionId = id('DriveConnectionId');
+export type DriveConnectionId = z.infer<typeof DriveConnectionId>;

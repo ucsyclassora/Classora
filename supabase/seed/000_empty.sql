@@ -1,0 +1,1 @@
+-- Intentionally empty: dev seed data must be synthetic and added deliberately (see README.md).

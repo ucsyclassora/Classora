@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 spec.spec.ts:42:5 › home feed expands an item and an admin can publish an announcement (500ms)
+  ✓  2 spec.spec.ts:57:5 › a member gets no announcement composer (265ms)
+  ✓  3 spec.spec.ts:64:5 › the notepad autosaves and Escape returns focus (2.2s)
+  ✓  4 spec.spec.ts:76:5 › /about is public and shows the developer contacts (185ms)
+  ✓  5 spec.spec.ts:84:5 › the home page has no sideways scroll at 320px (268ms)
+
+  5 passed (4.1s)

@@ -1,0 +1,18 @@
+== check-boundaries
+Module boundaries OK (443 files scanned).
+exit 0
+== check-secrets
+Secret scan OK (588 files).
+exit 0
+== check-migrations
+Migrations OK (9 files). NOTE: static checks only — run `npm run db:reset && npm run db:test` for the real verification.
+exit 0
+== check-sql-structure
+SQL structure OK (16 files). Lexical/structural only — NOT a substitute for `npm run db:reset && npm run db:test`.
+exit 0
+== check-workflows
+Workflow YAML OK (3 files).
+exit 0
+== check-client-bundle
+.next/static not found — run `npm run build` first.
+exit 1

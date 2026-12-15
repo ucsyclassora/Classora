@@ -1,0 +1,15 @@
+import { LessonEditor, PageFailure, firstParam, pickYear, resolveLearningForPage, subjectOptions } from '@/modules/learning';
+import { createLessonAction } from '../../actions';
+
+export const dynamic = 'force-dynamic';
+
+export default async function NewLessonPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const rt = await resolveLearningForPage();
+  if (!rt.ok) return <PageFailure code={rt.error.code} message={rt.error.message} />;
+  const { ctx, deps } = rt.value;
+  if (!ctx.permissions.has('lessons.manage')) return <PageFailure code="FORBIDDEN" message="auth.forbidden" />;
+  const year = await pickYear(deps, firstParam(sp.yearId));
+  if (year === null) return <PageFailure code="NOT_FOUND" message="learning.page.yearUnknown" />;
+  return <LessonEditor model={null} subjects={await subjectOptions(deps, year)} readOnly={year.status !== 'active'} save={createLessonAction.bind(null, year.id)} />;
+}

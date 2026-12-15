@@ -1,0 +1,28 @@
+# Classora environment variable reference (names only — NEVER commit values).
+# The runnable template is ../../.env.example. Validation lives in src/platform/config/env.ts.
+#
+# Rule: only NEXT_PUBLIC_* may reach the browser. Everything else is server-only and must never be logged.
+# Any value still containing YOUR_ / REPLACE_ / CHANGE_ME / <...> is rejected at startup.
+
+# --- Required: public ---
+NEXT_PUBLIC_APP_URL=                    # canonical app URL, e.g. http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=               # local: http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=          # anon/publishable key (RLS protects data)
+
+# --- Required: server-only ---
+SUPABASE_SERVICE_ROLE_KEY=              # bypasses RLS. Only src/platform may read it (enforced by check:secrets)
+
+# --- Optional: server-only ---
+CRON_SECRET=                            # >= 32 chars. Empty => POST /api/v1/internal/jobs/run answers 503
+LOG_LEVEL=info                          # debug | info | warn | error
+
+# --- Google Drive (all-or-nothing; leave all empty => Drive stays disabled, ADR-008) ---
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=                    # https://<domain>/api/v1/drive/connect/callback (route owned by Account 4)
+GOOGLE_DRIVE_ROOT_FOLDER_ID=
+GOOGLE_TOKEN_ENCRYPTION_KEY=            # >= 32 random chars; encrypts stored refresh tokens
+
+# --- Added by later stages (not read by the foundation yet) ---
+# SMTP_* / CAPTCHA_* (Stage 5: Supabase Auth custom SMTP + CAPTCHA are dashboard settings, not app env)
+# E2E_BASE_URL (Playwright; defaults to http://localhost:3000)
