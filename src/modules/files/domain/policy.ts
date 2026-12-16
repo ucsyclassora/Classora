@@ -27,7 +27,7 @@ export interface UploadPolicy {
 }
 
 export const DEFAULT_UPLOAD_POLICY: UploadPolicy = {
-  maxFileBytes: 100 * 1024 * 1024,
+  maxFileBytes: 500 * 1024 * 1024,
   perUserQuotaBytes: 2 * 1024 * 1024 * 1024,
   sessionTtlSeconds: 24 * 3600,
   maxOpenUploadsPerUser: 3,

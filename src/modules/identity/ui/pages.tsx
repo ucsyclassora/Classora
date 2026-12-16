@@ -362,7 +362,15 @@ export async function MyAccountPage(props: {
           <ul className={s.row} aria-label={t('me.permissions')}>
             {permissions.map((p) => (
               <li key={p} style={{ listStyle: 'none' }}>
-                <Badge>{p}</Badge>
+                <Badge>
+                  ✓{' '}
+                  {p
+                    .split('.')
+                    .reverse()
+                    .join(' ')
+                    .replaceAll('_', ' ')
+                    .replace(/^./, (c) => c.toUpperCase())}
+                </Badge>
               </li>
             ))}
           </ul>

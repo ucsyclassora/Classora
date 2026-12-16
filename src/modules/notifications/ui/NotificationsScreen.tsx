@@ -265,8 +265,8 @@ export function NotificationsScreen(props: {
         </button>
       ) : null}
 
-      <section className="m5-card" aria-label={t('n.prefs')}>
-        <h3 className="m5-h2">{t('n.prefs')}</h3>
+      <details className="m5-card cl-prefs" aria-label={t('n.prefs')}>
+        <summary className="cl-btn cl-btn--ghost">⚙ {t('n.prefs')}</summary>
         <p className="m5-muted">{t('n.prefsHelp')}</p>
         {prefs === null ? (
           <LoadingState />
@@ -285,7 +285,7 @@ export function NotificationsScreen(props: {
             );
           })
         )}
-      </section>
+      </details>
 
       {canAnnounce ? (
         <p className="m5-muted">

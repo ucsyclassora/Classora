@@ -11,6 +11,21 @@ export function AppBoot(props: { permissions: Parameters<typeof visibleNav>[0] }
     for (const { href } of visibleNav(permissions)) router.prefetch(href);
   }, [router, permissions]);
   useEffect(() => {
+    // plain <a> links would reload the whole app; route them on the client instead
+    const click = (e: MouseEvent): void => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as Element).closest('a[href]');
+      if (!(a instanceof HTMLAnchorElement) || a.target || a.hasAttribute('download')) return;
+      const url = new URL(a.href);
+      if (url.origin !== window.location.origin || url.hash || /^\/(api|auth)\//.test(url.pathname))
+        return;
+      e.preventDefault();
+      router.push(url.pathname + url.search);
+    };
+    document.addEventListener('click', click);
+    return () => document.removeEventListener('click', click);
+  }, [router]);
+  useEffect(() => {
     let first: string | null = null;
     const check = async (): Promise<void> => {
       try {
