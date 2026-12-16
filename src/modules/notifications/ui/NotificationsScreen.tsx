@@ -129,7 +129,6 @@ export function NotificationsScreen(props: {
   const { locale, t: shared } = useLocale();
   const canAnnounce = viewer.permissions.includes('announcements.manage');
 
-  const [showPrefs, setShowPrefs] = useState(false);
   const [items, setItems] = useState<Notification[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -266,16 +265,8 @@ export function NotificationsScreen(props: {
         </button>
       ) : null}
 
-      <button
-        type="button"
-        className="cl-btn cl-btn--ghost cl-settingsbtn"
-        aria-expanded={showPrefs}
-        onClick={() => setShowPrefs((v) => !v)}
-      >
-        ⚙ {t('n.prefs')}
-      </button>
-      <section className="m5-card" aria-label={t('n.prefs')} hidden={!showPrefs}>
-        <h3 className="m5-h2">{t('n.prefs')}</h3>
+      <details className="m5-card cl-prefs" aria-label={t('n.prefs')}>
+        <summary className="cl-btn cl-btn--ghost">⚙ {t('n.prefs')}</summary>
         <p className="m5-muted">{t('n.prefsHelp')}</p>
         {prefs === null ? (
           <LoadingState />
@@ -294,7 +285,7 @@ export function NotificationsScreen(props: {
             );
           })
         )}
-      </section>
+      </details>
 
       {canAnnounce ? (
         <p className="m5-muted">

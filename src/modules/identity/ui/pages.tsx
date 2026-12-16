@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import { permissionLabel } from './permissionLabels';
 import {
   ACCOUNT_STATUSES,
   type AccountStatus,
@@ -11,6 +10,7 @@ import {
 } from '@/shared/contracts';
 import { formatInstant } from '@/shared/i18n';
 import {
+  AboutLink,
   BrandLogo,
   ClearNotepadOnSubmit,
   EmptyState,
@@ -320,6 +320,7 @@ export async function AccountStatusPage(props: { updateProfile: FormAction; logo
         <ClearNotepadOnSubmit>
           <ActionForm action={props.logout} submitLabel={t('me.logout')} fields={[]} />
         </ClearNotepadOnSubmit>
+        <AboutLink />
       </section>
     </main>
   );
@@ -361,7 +362,15 @@ export async function MyAccountPage(props: {
           <ul className={s.row} aria-label={t('me.permissions')}>
             {permissions.map((p) => (
               <li key={p} style={{ listStyle: 'none' }}>
-                <Badge>{permissionLabel(p, locale)}</Badge>
+                <Badge>
+                  ✓{' '}
+                  {p
+                    .split('.')
+                    .reverse()
+                    .join(' ')
+                    .replaceAll('_', ' ')
+                    .replace(/^./, (c) => c.toUpperCase())}
+                </Badge>
               </li>
             ))}
           </ul>
@@ -379,6 +388,7 @@ export async function MyAccountPage(props: {
             />
           </div>
         </ClearNotepadOnSubmit>
+        <AboutLink />
       </PageSection>
     </div>
   );
@@ -615,7 +625,7 @@ export async function AdminAccountDetailPage(props: {
               {perms.value.permissions.map((p) => (
                 <li key={p.key} className={s.item}>
                   <div className={s.itemHead}>
-                    <strong>{permissionLabel(p.key, locale)}</strong>
+                    <strong>{p.key}</strong>
                     <Badge>
                       {p.granted ? t('admin.account.granted') : t('admin.account.not_granted')}
                     </Badge>

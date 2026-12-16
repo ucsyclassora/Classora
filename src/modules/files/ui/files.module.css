@@ -305,3 +305,18 @@
     flex: 1 1 140px;
   }
 }
+
+/* v4 upload */
+.crumbs > :only-child {
+  display: none;
+}
+:global(fieldset):not(:has(input:enabled)) ~ .drop {
+  display: none;
+}
+.drop {
+  border: 1.5px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  justify-content: center;
+  text-align: center;
+}

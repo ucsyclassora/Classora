@@ -10,11 +10,11 @@ export function AppBoot(props: { permissions: Parameters<typeof visibleNav>[0] }
   useEffect(() => {
     for (const { href } of visibleNav(permissions)) router.prefetch(href);
   }, [router, permissions]);
-  // plain <a> links would reload the whole app (and replay the splash): route them on the client
   useEffect(() => {
+    // plain <a> links would reload the whole app; route them on the client instead
     const click = (e: MouseEvent): void => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+      const a = (e.target as Element).closest('a[href]');
       if (!(a instanceof HTMLAnchorElement) || a.target || a.hasAttribute('download')) return;
       const url = new URL(a.href);
       if (url.origin !== window.location.origin || url.hash || /^\/(api|auth)\//.test(url.pathname))
