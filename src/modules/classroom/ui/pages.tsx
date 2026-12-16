@@ -221,7 +221,7 @@ export async function AcademicYearDetailPage(props: {
 
   return (
     <div className={s.page}>
-      <a className={s.link} href={ROUTES.years}>
+      <a className={`${s.link} cl-back`} href={ROUTES.years}>
         {t('cr.back')}
       </a>
       <h1>{y.label}</h1>
@@ -446,7 +446,7 @@ export async function SubjectDetailPage(props: {
 
   return (
     <div className={s.page}>
-      <a className={s.link} href={ROUTES.subjects}>
+      <a className={`${s.link} cl-back`} href={ROUTES.subjects}>
         {t('cr.back')}
       </a>
       <h1>{subject.name}</h1>

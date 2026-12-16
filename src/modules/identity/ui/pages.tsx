@@ -160,7 +160,7 @@ export async function CheckEmailPage(props: { resend: FormAction }) {
           },
         ]}
       />
-      <a className={s.link} href={ROUTES.login}>
+      <a className={`${s.link} cl-back`} href={ROUTES.login}>
         {t('auth.back_to_login')}
       </a>
     </AuthCard>
@@ -186,7 +186,7 @@ export async function ForgotPasswordPage(props: { forgot: FormAction }) {
           },
         ]}
       />
-      <a className={s.link} href={ROUTES.login}>
+      <a className={`${s.link} cl-back`} href={ROUTES.login}>
         {t('auth.back_to_login')}
       </a>
     </AuthCard>
@@ -545,7 +545,7 @@ export async function AdminAccountDetailPage(props: {
 
   return (
     <div className={s.page}>
-      <a className={s.link} href={ROUTES.adminAccounts}>
+      <a className={`${s.link} cl-back`} href={ROUTES.adminAccounts}>
         {t('admin.account.back')}
       </a>
       <h1>{account.displayName}</h1>

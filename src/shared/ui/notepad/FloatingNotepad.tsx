@@ -18,6 +18,18 @@ import {
 const POSITION_KEY = 'classora-notepad-position';
 type Point = { x: number; y: number };
 
+// Folders live inside the single saved text, so the server needs no change.
+type Folder = { name: string; body: string };
+const parse = (text: string): Folder[] => {
+  const parts = text.split(/\n@@folder:(.*)\n/);
+  const folders = [{ name: '', body: parts[0] ?? '' }];
+  for (let i = 1; i < parts.length; i += 2)
+    folders.push({ name: parts[i] ?? '', body: parts[i + 1] ?? '' });
+  return folders;
+};
+const serialize = (folders: Folder[]): string =>
+  folders.map((f, i) => (i === 0 ? f.body : `\n@@folder:${f.name}\n${f.body}`)).join('');
+
 const STATE_KEYS: Readonly<Record<SaveState, MessageKey>> = {
   saved: 'notepad.saved',
   unsaved: 'notepad.unsaved',
@@ -52,7 +64,13 @@ export function FloatingNotepad(props: {
   delayMs?: number;
 }) {
   const { api, userId, delayMs } = props;
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const L = (en: string, my: string): string => (locale === 'my' ? my : en);
+  const [wide, setWide] = useState(false);
+  const [active, setActive] = useState(0);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [fab, setFab] = useState<Point | null>(null);
+  const dragged = useRef(false);
   const controller = useRef<NotepadController | null>(null);
   const [snapshot, setSnapshot] = useState<NotepadSnapshot | null>(null);
   const [open, setOpen] = useState(false);
@@ -88,7 +106,7 @@ export function FloatingNotepad(props: {
   };
 
   const drag = (event: ReactPointerEvent<HTMLElement>): void => {
-    if (!isDesktop() || (event.target as HTMLElement).closest('button') !== null) return;
+    if ((event.target as HTMLElement).closest('button') !== null) return;
     const dialog = event.currentTarget.closest('dialog');
     if (dialog === null) return;
     const rect = dialog.getBoundingClientRect();
@@ -112,7 +130,51 @@ export function FloatingNotepad(props: {
     window.addEventListener('pointerup', up);
   };
 
+  const dragFab = (event: ReactPointerEvent<HTMLButtonElement>): void => {
+    const start = { x: event.clientX, y: event.clientY };
+    dragged.current = false;
+    const move = (e: PointerEvent): void => {
+      if (!dragged.current && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
+      dragged.current = true;
+      setFab({
+        x: Math.min(Math.max(e.clientX - 28, 8), window.innerWidth - 64),
+        y: Math.min(Math.max(e.clientY - 28, 8), window.innerHeight - 64),
+      });
+    };
+    const up = (): void => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
+
   const snap = snapshot;
+  const folders = parse(snap?.content ?? '');
+  const index = Math.min(active, folders.length - 1);
+  const body = folders[index]?.body ?? '';
+  const write = (next: string): void => {
+    const text = serialize(folders.map((f, i) => (i === index ? { ...f, body: next } : f)));
+    if (text.length <= NOTEPAD_MAX_CHARS) controller.current?.edit(text);
+  };
+  const addFolder = (): void => {
+    const name = draft?.trim();
+    setDraft(null);
+    if (!name) return;
+    const text = serialize([...folders, { name, body: '' }]);
+    if (text.length > NOTEPAD_MAX_CHARS) return;
+    controller.current?.edit(text);
+    setActive(folders.length);
+  };
+  const removeFolder = (): void => {
+    // the text moves to the first folder, so nothing is lost
+    const rest = folders.filter((_, i) => i !== index);
+    if (rest[0]) rest[0] = { ...rest[0], body: [rest[0].body, body].filter(Boolean).join('\n') };
+    controller.current?.edit(serialize(rest));
+    setActive(0);
+  };
   return (
     <>
       <button
@@ -120,33 +182,51 @@ export function FloatingNotepad(props: {
         className="cl-fab"
         aria-label={t('notepad.open')}
         aria-haspopup="dialog"
-        onClick={show}
+        onPointerDown={dragFab}
+        onClick={() => {
+          if (!dragged.current) show();
+          dragged.current = false;
+        }}
+        style={
+          fab === null ? undefined : { left: fab.x, top: fab.y, right: 'auto', bottom: 'auto' }
+        }
       >
         <NotepadIcon size={26} />
       </button>
       {open && snap !== null ? (
         <Dialog
           variant="sheet"
-          className="cl-notepad"
+          className={wide ? 'cl-notepad cl-notepad--wide' : 'cl-notepad'}
           title={t('notepad.title')}
           closeLabel={t('shell.close')}
           onClose={() => setOpen(false)}
           onHeaderPointerDown={drag}
           style={
-            position === null
+            position === null || wide
               ? undefined
               : { left: position.x, top: position.y, right: 'auto', bottom: 'auto' }
           }
           actions={
-            <button
-              type="button"
-              className="cl-iconbtn"
-              aria-label={t(collapsed ? 'notepad.expand' : 'notepad.minimize')}
-              aria-expanded={!collapsed}
-              onClick={() => setCollapsed(!collapsed)}
-            >
-              {collapsed ? <PlusIcon /> : <MinusIcon />}
-            </button>
+            <>
+              <button
+                type="button"
+                className="cl-iconbtn"
+                aria-label={L('Panel view', 'ဘောင်ကြီးကြည့်ရန်')}
+                aria-pressed={wide}
+                onClick={() => setWide(!wide)}
+              >
+                ⤢
+              </button>
+              <button
+                type="button"
+                className="cl-iconbtn"
+                aria-label={t(collapsed ? 'notepad.expand' : 'notepad.minimize')}
+                aria-expanded={!collapsed}
+                onClick={() => setCollapsed(!collapsed)}
+              >
+                {collapsed ? <PlusIcon /> : <MinusIcon />}
+              </button>
+            </>
           }
         >
           <div hidden={collapsed} className="cl-notepad__content">
@@ -168,13 +248,62 @@ export function FloatingNotepad(props: {
               )
             ) : (
               <>
+                <div className="cl-folders">
+                  {folders.map((f, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-pressed={i === index}
+                      onClick={() => setActive(i)}
+                    >
+                      📁 {i === 0 ? L('General', 'အထွေထွေ') : f.name}
+                    </button>
+                  ))}
+                  {draft === null ? (
+                    <button type="button" onClick={() => setDraft('')}>
+                      ＋ {L('Folder', 'ဖိုဒါ')}
+                    </button>
+                  ) : (
+                    <input
+                      autoFocus
+                      maxLength={30}
+                      value={draft}
+                      aria-label={L('Folder name', 'ဖိုဒါအမည်')}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && addFolder()}
+                      onBlur={addFolder}
+                    />
+                  )}
+                </div>
+                <div className="cl-folders">
+                  <button type="button" onClick={() => write(`${body}\n☐ `)}>
+                    ☐ {L('Task', 'လုပ်ရန်')}
+                  </button>
+                  <button type="button" onClick={() => write(`${body}\n• `)}>
+                    • {L('List', 'စာရင်း')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => write(`${body}\n${new Date().toLocaleString()}\n`)}
+                  >
+                    🕒 {L('Time', 'အချိန်')}
+                  </button>
+                  <button type="button" onClick={() => void navigator.clipboard?.writeText(body)}>
+                    ⧉ {L('Copy', 'ကူးရန်')}
+                  </button>
+                  {index > 0 ? (
+                    <button type="button" onClick={removeFolder}>
+                      🗑 {L('Remove folder', 'ဖိုဒါဖျက်ရန်')}
+                    </button>
+                  ) : null}
+                </div>
                 <textarea
                   className="cl-input cl-notepad__text"
                   aria-label={t('notepad.label')}
-                  value={snap.content}
-                  maxLength={NOTEPAD_MAX_CHARS}
+                  value={body}
+                  maxLength={NOTEPAD_MAX_CHARS - (snap.content.length - body.length)}
                   autoFocus
-                  onChange={(e) => controller.current?.edit(e.target.value)}
+                  onChange={(e) => write(e.target.value)}
                 />
                 <div className="cl-notepad__status">
                   <span role="status" data-state={snap.state}>

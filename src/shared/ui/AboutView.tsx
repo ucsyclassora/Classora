@@ -1,43 +1,15 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
 import { APP_INFO } from '../app-info';
 import { Preferences } from './AppShell';
 import { BrandLogo } from './BrandLogo';
-import { CopyIcon, GmailIcon, TelegramIcon } from './icons';
+import { GmailIcon, TelegramIcon } from './icons';
 import { useLocale } from './LocaleProvider';
-
-type Copy = 'idle' | 'copied' | 'failed';
-
-/** Clipboard API first; older in-app browsers need the select-and-copy fallback. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    area.remove();
-    return ok;
-  }
-}
 
 /** Public page: static application details and the developer's contacts. No tracking, no third-party code. */
 export function AboutView() {
   const { t } = useLocale();
-  const [copy, setCopy] = useState<Copy>('idle');
   const { developer } = APP_INFO;
   return (
     <main id="main-content" className="cl-public" tabIndex={-1}>
@@ -100,21 +72,6 @@ export function AboutView() {
             <span className="cl-contactbox__title">{t('about.gmail')}</span>
             <span className="cl-contactbox__hint">{t('about.gmail.open')}</span>
           </a>
-        </div>
-        <div className="cl-actions">
-          <button
-            type="button"
-            className="cl-btn cl-btn--ghost"
-            onClick={() =>
-              void copyText(developer.email).then((ok) => setCopy(ok ? 'copied' : 'failed'))
-            }
-          >
-            <CopyIcon size={18} />
-            {t('about.copyEmail')}
-          </button>
-          <span role="status">
-            {copy === 'copied' ? t('about.copied') : copy === 'failed' ? t('about.copyFailed') : ''}
-          </span>
         </div>
       </section>
       <p className="cl-muted">{t('about.license', { year: APP_INFO.year })}</p>

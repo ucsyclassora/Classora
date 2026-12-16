@@ -177,7 +177,7 @@ function RunDetail(props: {
   return (
     <section className={styles.card} aria-labelledby="run-h">
       <div className={styles.row}>
-        <button type="button" className={styles.btn} onClick={props.onBack}>
+        <button type="button" className={`${styles.btn} cl-back`} onClick={props.onBack}>
           {t('archive.back')}
         </button>
         <h2 id="run-h" className={`${styles.h2} ${styles.grow}`}>
@@ -192,7 +192,7 @@ function RunDetail(props: {
       ) : null}
 
       <ol className={styles.steps} aria-label={t('archive.title')}>
-        <li className={styles.step}>
+        <li className={`${styles.step} cl-back`}>
           <strong>{t('archive.step.backup')}</strong>
           {backup === null ? (
             <Result t={t} state="pending" />
@@ -254,7 +254,7 @@ function RunDetail(props: {
         </li>
       </ol>
 
-      <div className={styles.row}>
+      <div className={`${styles.row} cl-back`}>
         {run.state === 'frozen' || run.state === 'failed'
           ? btn('backup', t('archive.action.backup'), () => api.backup(run.id, crypto.randomUUID()))
           : null}

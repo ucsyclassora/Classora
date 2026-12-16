@@ -6,7 +6,8 @@ import { useLocale } from './LocaleProvider';
 export function LoadingState(props: { label?: string }) {
   const { t } = useLocale();
   return (
-    <div className="cl-state" role="status" aria-live="polite">
+    <div className="cl-state cl-loading" role="status" aria-live="polite">
+      <i aria-hidden="true" />
       <span>{props.label ?? t('state.loading')}</span>
     </div>
   );

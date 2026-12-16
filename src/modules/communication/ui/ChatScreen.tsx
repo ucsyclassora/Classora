@@ -380,7 +380,7 @@ export function ChatScreen(props: {
           <div className="m5-row">
             <button
               type="button"
-              className="cl-btn cl-btn--ghost m5-only-mobile"
+              className="cl-btn cl-btn--ghost m5-only-mobile cl-back"
               onClick={() => setMobileThread(false)}
             >
               {t('chat.back')}

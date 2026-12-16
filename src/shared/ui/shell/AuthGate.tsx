@@ -6,6 +6,7 @@ import { classoraApi, type ClassoraApi } from '../../api-client';
 import { AppShell } from '../AppShell';
 import { BrandLogo } from '../BrandLogo';
 import { useLocale } from '../LocaleProvider';
+import { AppBoot } from '../AppBoot';
 import { FloatingNotepad } from '../notepad/FloatingNotepad';
 import { clearNotepadBuffers } from '../notepad/buffer';
 import { ErrorState } from '../states';
@@ -124,6 +125,7 @@ export function AuthGate(props: {
       >
         {props.children}
       </AppShell>
+      <AppBoot permissions={gate.viewer.permissions} />
       <FloatingNotepad userId={gate.viewer.userId} api={api} />
     </ViewerProvider>
   );

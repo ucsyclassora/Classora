@@ -129,4 +129,5 @@
 | PUT | `/api/v1/subjects/{subjectId}/enrollments` | `src/app/api/v1/subjects/[subjectId]/enrollments/route.ts` |
 | PATCH | `/api/v1/subjects/{subjectId}` | `src/app/api/v1/subjects/[subjectId]/route.ts` |
 | PUT | `/api/v1/submission-versions/{id}/grade` | `src/app/api/v1/submission-versions/[id]/grade/route.ts` |
+| GET | `/api/version` | `src/app/api/version/route.ts` |
 | GET | `/auth/callback` | `src/app/auth/callback/route.ts` |

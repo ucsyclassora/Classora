@@ -259,10 +259,6 @@ export function AppShell(props: {
       </nav>
       <main id="main-content" className="cl-main" tabIndex={-1}>
         {props.children}
-        <footer className="cl-footer">
-          <span>{t('shell.footer')}</span>
-          <Link href="/about">{t('nav.about')}</Link>
-        </footer>
       </main>
       <nav className="cl-bottomnav" aria-label={t('nav.primary')}>
         <NavLinks entries={bottom} current={current} />
