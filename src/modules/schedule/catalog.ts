@@ -1,0 +1,136 @@
+/** Pure catalogs and helpers (no React, so tests can import them). Module-local English/Burmese text for the calendar. Burmese is a first draft needing native review. */
+
+const en = {
+  'cal.title': 'Calendar',
+  'cal.prev': 'Previous month',
+  'cal.next': 'Next month',
+  'cal.today': 'Today',
+  'cal.noEvents': 'No events on this day.',
+  'cal.agenda': 'Events on {date}',
+  'cal.allDay': 'All day',
+  'cal.cancelled': 'Cancelled',
+  'cal.vis.class': 'Whole class',
+  'cal.vis.subject': 'Subject',
+  'cal.vis.invited': 'Invited people',
+  'cal.rsvp': 'Your reply',
+  'cal.rsvp.yes': 'Going',
+  'cal.rsvp.no': 'Not going',
+  'cal.rsvp.maybe': 'Maybe',
+  'cal.remind': 'Remind me',
+  'cal.remind.15': '15 minutes before',
+  'cal.remind.60': '1 hour before',
+  'cal.remind.1440': '1 day before',
+  'cal.reminderSet': 'Reminder set for {when}',
+  'cal.reminderRemove': 'Remove reminder',
+  'cal.reminderPast': 'That reminder time has already passed.',
+  'cal.new': 'New event',
+  'cal.edit': 'Edit',
+  'cal.cancelEvent': 'Cancel event',
+  'cal.confirmCancel': 'Cancel this event for everyone?',
+  'cal.save': 'Save',
+  'cal.close': 'Close',
+  'cal.f.title': 'Title',
+  'cal.f.description': 'Description',
+  'cal.f.allDay': 'All day',
+  'cal.f.date': 'Date',
+  'cal.f.endDate': 'Last day',
+  'cal.f.start': 'Starts',
+  'cal.f.end': 'Ends',
+  'cal.f.visibility': 'Who can see it',
+  'cal.f.subject': 'Subject',
+  'cal.f.people': 'People invited',
+  'cal.f.pickSubject': 'Choose a subject',
+  'cal.timesNote': 'Times are in Myanmar time (Asia/Yangon).',
+  'cal.saved': 'Saved.',
+  'cal.err.times': 'The end must be after the start.',
+  'cal.err.subject': 'Choose a subject.',
+  'cal.err.people': 'Choose at least one person.',
+  'cal.err.title': 'Enter a title.',
+  'cal.err.time': 'Enter a valid date and time.',
+  'err.FORBIDDEN': 'You do not have permission to do that.',
+  'err.NOT_FOUND': 'That item is not available.',
+  'err.RATE_LIMITED': 'Too many requests. Please wait a moment.',
+  'err.ARCHIVE_READ_ONLY': 'This academic year is archived and read-only.',
+  'err.VALIDATION_FAILED': 'Please check what you entered.',
+  'err.PRECONDITION_FAILED': 'That is not possible right now.',
+  'err.CONFLICT': 'That event was cancelled or changed. Please refresh.',
+  'err.SERVICE_UNAVAILABLE': 'The service is not reachable. Please try again.',
+  'err.default': 'Something went wrong. Please try again.',
+} as const;
+export type CalendarTextKey = keyof typeof en;
+
+const my: Record<CalendarTextKey, string> = {
+  'cal.title': 'ပြက္ခဒိန်',
+  'cal.prev': 'ရှေ့လ',
+  'cal.next': 'နောက်လ',
+  'cal.today': 'ယနေ့',
+  'cal.noEvents': 'ဤနေ့တွင် ဖြစ်ရပ်မရှိပါ။',
+  'cal.agenda': '{date} ရက်နေ့ ဖြစ်ရပ်များ',
+  'cal.allDay': 'တစ်နေကုန်',
+  'cal.cancelled': 'ပယ်ဖျက်ထားသည်',
+  'cal.vis.class': 'အတန်းတစ်ခုလုံး',
+  'cal.vis.subject': 'ဘာသာရပ်',
+  'cal.vis.invited': 'ဖိတ်ကြားထားသူများ',
+  'cal.rsvp': 'သင့်အဖြေ',
+  'cal.rsvp.yes': 'တက်ရောက်မည်',
+  'cal.rsvp.no': 'မတက်နိုင်ပါ',
+  'cal.rsvp.maybe': 'ဖြစ်နိုင်သည်',
+  'cal.remind': 'သတိပေးရန်',
+  'cal.remind.15': 'မိနစ် ၁၅ အလို',
+  'cal.remind.60': 'တစ်နာရီ အလို',
+  'cal.remind.1440': 'တစ်ရက် အလို',
+  'cal.reminderSet': '{when} တွင် သတိပေးမည်',
+  'cal.reminderRemove': 'သတိပေးချက် ဖယ်ရန်',
+  'cal.reminderPast': 'ထိုသတိပေးချိန် ကျော်လွန်သွားပြီ။',
+  'cal.new': 'ဖြစ်ရပ်အသစ်',
+  'cal.edit': 'ပြင်ရန်',
+  'cal.cancelEvent': 'ဖြစ်ရပ်ကို ပယ်ဖျက်ရန်',
+  'cal.confirmCancel': 'လူတိုင်းအတွက် ဤဖြစ်ရပ်ကို ပယ်ဖျက်မလား။',
+  'cal.save': 'သိမ်းရန်',
+  'cal.close': 'ပိတ်ရန်',
+  'cal.f.title': 'ခေါင်းစဉ်',
+  'cal.f.description': 'ဖော်ပြချက်',
+  'cal.f.allDay': 'တစ်နေကုန်',
+  'cal.f.date': 'ရက်စွဲ',
+  'cal.f.endDate': 'နောက်ဆုံးရက်',
+  'cal.f.start': 'စမည့်အချိန်',
+  'cal.f.end': 'ပြီးမည့်အချိန်',
+  'cal.f.visibility': 'မည်သူမြင်နိုင်မည်နည်း',
+  'cal.f.subject': 'ဘာသာရပ်',
+  'cal.f.people': 'ဖိတ်ကြားသူများ',
+  'cal.f.pickSubject': 'ဘာသာရပ် ရွေးပါ',
+  'cal.timesNote': 'အချိန်များသည် မြန်မာစံတော်ချိန် (Asia/Yangon) ဖြစ်သည်။',
+  'cal.saved': 'သိမ်းပြီးပါပြီ။',
+  'cal.err.times': 'ပြီးချိန်သည် စချိန်ထက် နောက်ကျရမည်။',
+  'cal.err.subject': 'ဘာသာရပ် ရွေးပါ။',
+  'cal.err.people': 'အနည်းဆုံး လူတစ်ဦး ရွေးပါ။',
+  'cal.err.title': 'ခေါင်းစဉ် ထည့်ပါ။',
+  'cal.err.time': 'မှန်ကန်သော ရက်စွဲနှင့် အချိန် ထည့်ပါ။',
+  'err.FORBIDDEN': 'ဤလုပ်ဆောင်ချက်အတွက် ခွင့်ပြုချက် မရှိပါ။',
+  'err.NOT_FOUND': 'ထိုအချက်အလက်ကို မရနိုင်ပါ။',
+  'err.RATE_LIMITED': 'တောင်းဆိုမှု များလွန်းသည်။ ခဏစောင့်ပါ။',
+  'err.ARCHIVE_READ_ONLY': 'ဤပညာသင်နှစ်ကို သိမ်းဆည်းပြီး ဖတ်ရန်သာ ဖြစ်သည်။',
+  'err.VALIDATION_FAILED': 'ထည့်သွင်းထားသည်များကို စစ်ဆေးပါ။',
+  'err.PRECONDITION_FAILED': 'ယခု မဖြစ်နိုင်ပါ။',
+  'err.CONFLICT': 'ထိုဖြစ်ရပ်ကို ပယ်ဖျက်ထားသည် သို့မဟုတ် ပြောင်းလဲထားသည်။ ပြန်လည်ဖွင့်ပါ။',
+  'err.SERVICE_UNAVAILABLE': 'ဝန်ဆောင်မှုသို့ မချိတ်ဆက်နိုင်ပါ။ ထပ်ကြိုးစားပါ။',
+  'err.default': 'တစ်ခုခု မှားယွင်းသွားသည်။ ထပ်ကြိုးစားပါ။',
+};
+
+export const CALENDAR_CATALOGS = { en, my } as const;
+export type CalendarText = (key: CalendarTextKey, vars?: Record<string, string | number>) => string;
+
+export function makeCalendarText(locale: 'en' | 'my'): CalendarText {
+  const catalogs: Record<'en' | 'my', Record<CalendarTextKey, string>> = { en, my };
+  return (key, vars) => {
+    const template = catalogs[locale][key] ?? en[key];
+    return vars === undefined
+      ? template
+      : template.replace(/\{(\w+)\}/g, (m, name: string) => String(vars[name] ?? m));
+  };
+}
+
+export function calendarErrorText(t: CalendarText, code: string): string {
+  const key = `err.${code}`;
+  return key in en ? t(key as CalendarTextKey) : t('err.default');
+}

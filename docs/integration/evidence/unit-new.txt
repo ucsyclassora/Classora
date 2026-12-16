@@ -1,0 +1,23 @@
+PASS - navigation > shows a member no management entries
+PASS - navigation > shows an entry when any one of its permissions is held
+PASS - navigation > marks the longest matching entry, and Home only on /
+PASS - navigation > keeps every bottom bar destination reachable for a member
+PASS - message catalogs > have the same keys in both languages
+PASS - message catalogs > have no empty text and the same placeholders
+PASS - api client > unwraps the envelope and keeps the cursor
+PASS - api client > maps server errors to a message key and never passes raw text on
+PASS - api client > reports a network failure and a bad shape without throwing
+PASS - api client > sends the Idempotency-Key on creating requests
+PASS - notepad autosave > saves once after typing pauses
+PASS - notepad autosave > never overwrites a newer server copy without the user choosing
+PASS - notepad autosave > restores unsaved text from the buffer after a reload
+PASS - notepad autosave > clears other accounts’ buffers but keeps the signed-in one
+PASS - announcement form > reads and writes times in Yangon (UTC+06:30)
+PASS - announcement form > splits tags on Latin and Burmese commas
+PASS - announcement form > requires a subject for a subject audience and an expiry after publishing
+PASS - upload privacy rules > never swaps a choice the person made for another one
+PASS - upload privacy rules > selects nothing when the target only allows a disabled option
+PASS - upload privacy rules > treats personal Drive files as private
+
+20 passed, 0 failed
+exit 0

@@ -1,0 +1,203 @@
+# B — changed files
+
+Against the candidate: **114 added, 37 modified, 40 deleted**. Moved files count as one delete plus one add.
+
+## Added (114)
+
+- `docs/integration/B_BASELINE.md` — Phase 0 notes
+- `docs/integration/B_CHANGED_FILES.md` — this list
+- `docs/integration/B_DEPENDENCY_REQUESTS.md` — missing dev packages
+- `docs/integration/B_HANDOFF.md` — status and gates
+- `docs/integration/B_PROGRESS.md` — phase checklist
+- `docs/integration/B_TO_A_REQUESTS.md` — requests for A
+- `docs/integration/UI_API_USAGE.md` — API calls made by the UI
+- `docs/integration/evidence/browser-harness.txt` — check output
+- `docs/integration/evidence/e2e-mocked-on-harness.txt` — check output
+- `docs/integration/evidence/project-scripts.txt` — check output
+- `docs/integration/evidence/typecheck-partial.txt` — check output
+- `docs/integration/evidence/unit-existing.txt` — check output
+- `docs/integration/evidence/unit-new.txt` — check output
+- `public/brand/icon-192.png` — PWA icon
+- `public/brand/icon-512.png` — PWA icon
+- `public/brand/logo-original.jpg` — original logo bytes
+- `public/brand/logo.png` — logo for BrandLogo
+- `public/brand/og-image.png` — social preview image
+- `public/manifest.webmanifest` — web app manifest
+- `src/app/(app)/academic-years/[yearId]/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/academic-years/actions.ts` — moved into (app) route group, content unchanged
+- `src/app/(app)/academic-years/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/accounts/me/page.tsx` — moved into (app) route group, page title, import path
+- `src/app/(app)/admin/identity/accounts/[userId]/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/admin/identity/accounts/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/admin/identity/actions.ts` — moved into (app) route group, content unchanged
+- `src/app/(app)/admin/identity/ownership/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/admin/learning/actions.ts` — moved into (app) route group, content unchanged
+- `src/app/(app)/admin/learning/assignments/[assignmentId]/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/admin/learning/assignments/[assignmentId]/submissions/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/admin/learning/assignments/new/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/admin/learning/assignments/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/admin/learning/grading-queue/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/admin/learning/lessons/[lessonId]/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/admin/learning/lessons/new/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/admin/learning/lessons/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/admin/learning/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/archive/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/assignments/[assignmentId]/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/assignments/actions.ts` — moved into (app) route group, passes fileIds
+- `src/app/(app)/assignments/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/calendar/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/chat/denied.tsx` — moved into (app) route group, content unchanged
+- `src/app/(app)/chat/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/chat/viewer.ts` — moved into (app) route group, content unchanged
+- `src/app/(app)/classroom/actions.ts` — moved into (app) route group, content unchanged
+- `src/app/(app)/classroom/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/classroom/subjects/[subjectId]/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/classroom/subjects/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/drive/page.tsx` — moved into (app) route group, page title, passes OAuth result
+- `src/app/(app)/error.tsx` — error state for signed-in pages
+- `src/app/(app)/files/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/layout.tsx` — authenticated layout (AuthGate)
+- `src/app/(app)/lessons/[lessonId]/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/lessons/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/loading.tsx` — loading state
+- `src/app/(app)/notes/[noteId]/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/notes/actions.ts` — moved into (app) route group, content unchanged
+- `src/app/(app)/notes/new/page.tsx` — moved into (app) route group, page title, attachments
+- `src/app/(app)/notes/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/notifications/page.tsx` — moved into (app) route group, page title
+- `src/app/(app)/page.tsx` — home dashboard with feed
+- `src/app/about/page.tsx` — public About page
+- `src/app/apple-icon.png` — Apple touch icon
+- `src/app/error.tsx` — root error screen
+- `src/app/favicon.ico` — favicon
+- `src/app/icon.png` — app icon
+- `src/app/not-found.tsx` — 404 screen
+- `src/modules/drive/ui/PersonalDrivePanel.tsx` — personal Drive connect/disconnect
+- `src/modules/files/ui/UploadBox.tsx` — upload box with public/private and subject choice
+- `src/modules/files/ui/attachments/AttachmentField.tsx` — attachment field, saved and draft
+- `src/modules/files/ui/attachments/AttachmentList.tsx` — attachment list and loading
+- `src/modules/files/ui/attachments/AttachmentRow.tsx` — one attachment row
+- `src/modules/files/ui/attachments/AttachmentSaveFirst.tsx` — hint to save before attaching
+- `src/modules/files/ui/attachments/FilePickerDialog.tsx` — pick an existing file
+- `src/modules/files/ui/attachments/index.ts` — exports
+- `src/modules/files/ui/attachments/types.ts` — shared types
+- `src/modules/files/ui/uploadOptions.test.ts` — tests for those rules
+- `src/modules/files/ui/uploadOptions.ts` — upload option rules
+- `src/shared/api-client/api.ts` — typed endpoints
+- `src/shared/api-client/client.test.ts` — client tests
+- `src/shared/api-client/client.ts` — envelope, parsing, idempotency
+- `src/shared/api-client/errors.ts` — error code to message key
+- `src/shared/api-client/index.ts` — exports
+- `src/shared/app-info/index.ts` — app details and developer contact
+- `src/shared/contracts/attachments.ts` — copied attachments contract
+- `src/shared/contracts/feed.ts` — copied feed contract
+- `src/shared/contracts/notepad.ts` — copied notepad contract
+- `src/shared/contracts/personal-drive.ts` — copied personal-drive contract
+- `src/shared/i18n/page-title.ts` — localised page titles
+- `src/shared/i18n/parity.test.ts` — en/my key parity test
+- `src/shared/ui/AboutView.tsx` — About screen
+- `src/shared/ui/Dialog.tsx` — dialog and confirm dialog
+- `src/shared/ui/download.ts` — safe download links
+- `src/shared/ui/feed/AnnouncementComposer.tsx` — announcement form dialog
+- `src/shared/ui/feed/Feed.tsx` — feed list
+- `src/shared/ui/feed/FeedCard.tsx` — feed item
+- `src/shared/ui/feed/HomeDashboard.tsx` — home screen
+- `src/shared/ui/feed/announcement.test.ts` — form validation tests
+- `src/shared/ui/feed/announcementForm.ts` — form validation
+- `src/shared/ui/feed/time.ts` — feed time formatting
+- `src/shared/ui/icons/index.tsx` — inline SVG icons
+- `src/shared/ui/notepad/FloatingNotepad.tsx` — floating notepad
+- `src/shared/ui/notepad/buffer.ts` — offline buffer
+- `src/shared/ui/notepad/controller.test.ts` — autosave tests
+- `src/shared/ui/notepad/controller.ts` — autosave and conflict logic
+- `src/shared/ui/pages.tsx` — skip link, not-found and error views
+- `src/shared/ui/shell/AuthGate.tsx` — client gate for signed-in area
+- `src/shared/ui/shell/LogoutForm.tsx` — logout that clears the notepad buffer
+- `src/shared/ui/shell/nav.test.ts` — navigation tests
+- `src/shared/ui/shell/nav.ts` — role-aware navigation
+- `src/shared/ui/viewer.tsx` — signed-in viewer context
+- `tests/e2e/frontend-mocked.spec.ts` — mocked-API Playwright specs
+- `tools/make_brand_assets.py` — Owner-supplied brand asset generator
+
+## Modified (37)
+
+- `src/app/accounts/status/page.tsx` — page title for account status
+- `src/app/auth/check-email/page.tsx` — page title for check-email
+- `src/app/auth/forgot-password/page.tsx` — page title for forgot-password
+- `src/app/auth/login/page.tsx` — page title for sign-in
+- `src/app/auth/register/page.tsx` — page title for register
+- `src/app/auth/reset-password/page.tsx` — page title for reset-password
+- `src/app/layout.tsx` — providers, skip link, metadata, theme colour
+- `src/modules/archive/ui/ArchiveScreen.tsx` — own AppShell removed; layout provides it
+- `src/modules/communication/ui/ChatScreen.tsx` — attach files to messages
+- `src/modules/communication/ui/SectionShell.tsx` — own shell removed; keeps styles
+- `src/modules/drive/ui/DrivePanel.tsx` — embedded mode inside the Drive page
+- `src/modules/drive/ui/DriveScreen.tsx` — personal Drive for everyone, class Drive for managers
+- `src/modules/files/index.ts` — additive exports (A path, flagged to A)
+- `src/modules/files/ui/FilesPage.test.tsx` — test updated for the new page (not run)
+- `src/modules/files/ui/FilesPage.tsx` — uses the new upload box
+- `src/modules/files/ui/FilesScreen.tsx` — shell removed; viewer from layout
+- `src/modules/files/ui/api.ts` — upload init sends sharing and subjectId
+- `src/modules/files/ui/useUploads.ts` — passes sharing and subject to uploads
+- `src/modules/identity/ui/pages.tsx` — branding, About link, redirect to home, clear notepad on logout
+- `src/modules/identity/ui/ui.tsx` — branded auth card
+- `src/modules/learning/ui/StaffViews.tsx` — attachment slots in editors and review
+- `src/modules/learning/ui/StudentViews.tsx` — attachment slots; submission with files
+- `src/modules/notes/ui/NotesViews.tsx` — attachment slot in note editor
+- `src/modules/notifications/ui/NotificationsScreen.tsx` — broadcast form removed; links to Home
+- `src/shared/contracts/auth.ts` — announcements permission, feed module (copied addition)
+- `src/shared/contracts/errors.ts` — new error codes (copied addition)
+- `src/shared/contracts/events.ts` — new events (copied addition)
+- `src/shared/contracts/files.ts` — assignment_resource, storageTarget (copied addition)
+- `src/shared/contracts/ids.ts` — new id types (copied addition)
+- `src/shared/contracts/index.ts` — exports new contracts (copied addition)
+- `src/shared/contracts/ports.ts` — attachment port (copied addition)
+- `src/shared/i18n/messages/en.json` — new English strings
+- `src/shared/i18n/messages/my.json` — new Myanmar strings
+- `src/shared/ui/AppShell.tsx` — header, sidebar, bottom nav, footer
+- `src/shared/ui/BrandLogo.tsx` — size variants and light plate
+- `src/shared/ui/globals.css` — product UI styles
+- `src/shared/ui/index.ts` — exports
+
+## Deleted (40)
+
+- `src/app/academic-years/[yearId]/page.tsx` — moved to src/app/(app)/
+- `src/app/academic-years/actions.ts` — moved to src/app/(app)/
+- `src/app/academic-years/page.tsx` — moved to src/app/(app)/
+- `src/app/accounts/me/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/identity/accounts/[userId]/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/identity/accounts/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/identity/actions.ts` — moved to src/app/(app)/
+- `src/app/admin/identity/ownership/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/actions.ts` — moved to src/app/(app)/
+- `src/app/admin/learning/assignments/[assignmentId]/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/assignments/[assignmentId]/submissions/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/assignments/new/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/assignments/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/grading-queue/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/lessons/[lessonId]/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/lessons/new/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/lessons/page.tsx` — moved to src/app/(app)/
+- `src/app/admin/learning/page.tsx` — moved to src/app/(app)/
+- `src/app/archive/page.tsx` — moved to src/app/(app)/
+- `src/app/assignments/[assignmentId]/page.tsx` — moved to src/app/(app)/
+- `src/app/assignments/actions.ts` — moved to src/app/(app)/
+- `src/app/assignments/page.tsx` — moved to src/app/(app)/
+- `src/app/calendar/page.tsx` — moved to src/app/(app)/
+- `src/app/chat/denied.tsx` — moved to src/app/(app)/
+- `src/app/chat/page.tsx` — moved to src/app/(app)/
+- `src/app/chat/viewer.ts` — moved to src/app/(app)/
+- `src/app/classroom/actions.ts` — moved to src/app/(app)/
+- `src/app/classroom/page.tsx` — moved to src/app/(app)/
+- `src/app/classroom/subjects/[subjectId]/page.tsx` — moved to src/app/(app)/
+- `src/app/classroom/subjects/page.tsx` — moved to src/app/(app)/
+- `src/app/drive/page.tsx` — moved to src/app/(app)/
+- `src/app/files/page.tsx` — moved to src/app/(app)/
+- `src/app/lessons/[lessonId]/page.tsx` — moved to src/app/(app)/
+- `src/app/lessons/page.tsx` — moved to src/app/(app)/
+- `src/app/notes/[noteId]/page.tsx` — moved to src/app/(app)/
+- `src/app/notes/actions.ts` — moved to src/app/(app)/
+- `src/app/notes/new/page.tsx` — moved to src/app/(app)/
+- `src/app/notes/page.tsx` — moved to src/app/(app)/
+- `src/app/notifications/page.tsx` — moved to src/app/(app)/
+- `src/app/page.tsx` — foundation landing page replaced by (app)/page.tsx

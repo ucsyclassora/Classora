@@ -1,0 +1,56 @@
+# Local Supabase development configuration (Account 1 owns this file).
+# Local only: nothing here configures a hosted project. No secrets belong in this file.
+project_id = "classora"
+
+[api]
+enabled = true
+port = 54321
+# `private` is deliberately NOT exposed. `ops` is exposed only so the server can call ops.* with the
+# service role: EXECUTE on every ops function is revoked from anon/authenticated (see migrations).
+schemas = ["public", "ops"]
+extra_search_path = ["public", "extensions"]
+max_rows = 200
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/*.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+# Email confirmation is REQUIRED (Owner invariant): protected access needs a confirmed, approved account.
+enable_confirmations = true
+
+[auth.rate_limit]
+email_sent = 4
+sign_in_sign_ups = 30

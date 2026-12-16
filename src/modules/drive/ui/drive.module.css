@@ -1,0 +1,72 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+.title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.meta {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+.ok {
+  color: var(--color-success);
+  margin: 0;
+}
+.error {
+  color: var(--color-danger);
+  margin: 0;
+}
+.btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+}
+.primary {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border-color: var(--color-primary);
+}
+.danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.warn {
+  border: 1px solid var(--color-danger);
+  border-radius: 8px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}

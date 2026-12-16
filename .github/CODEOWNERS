@@ -1,0 +1,14 @@
+# Review ownership by area. The Project Owner is the sole integrator and owns every path;
+# replace @OWNER-HANDLE with the real GitHub handle (add reviewers per area later if the team grows).
+/supabase/                    @OWNER-HANDLE
+/src/shared/contracts/        @OWNER-HANDLE
+/src/shared/db/               @OWNER-HANDLE
+/src/platform/                @OWNER-HANDLE
+/src/server/                  @OWNER-HANDLE
+/src/app/api/                 @OWNER-HANDLE
+/src/shared/ui/               @OWNER-HANDLE
+/src/shared/i18n/             @OWNER-HANDLE
+/scripts/                     @OWNER-HANDLE
+/.github/                     @OWNER-HANDLE
+/docs/architecture/           @OWNER-HANDLE
+/src/modules/                 @OWNER-HANDLE
