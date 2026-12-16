@@ -51,6 +51,14 @@ export function BrandLogo(props: { name?: string; variant?: BrandLogoVariant; he
         width={px}
         height={px}
         draggable={false}
+        // inline so the corners are rounded from the very first paint, before any stylesheet
+        style={{
+          borderRadius: '22%',
+          aspectRatio: '1 / 1',
+          objectFit: 'contain',
+          height: 'auto',
+          maxWidth: '100%',
+        }}
         decoding="async"
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : 'auto'}

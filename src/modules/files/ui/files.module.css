@@ -212,3 +212,96 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* v2 */
+.card,
+.panel {
+  border-radius: 22px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  padding: clamp(16px, 3vw, 24px);
+}
+.page {
+  gap: 20px;
+  min-width: 0;
+}
+.title {
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn,
+.btnPrimary,
+.btnDanger {
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.badge,
+.badgeWarn {
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.input,
+.select {
+  border-radius: 14px;
+  min-height: 48px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  max-width: 100%;
+}
+.tab {
+  flex: 0 0 auto;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+}
+.item {
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  .row > button,
+  .row > :global(.cl-btn),
+  .actions > button,
+  .actions > :global(.cl-btn) {
+    flex: 1 1 140px;
+  }
+}

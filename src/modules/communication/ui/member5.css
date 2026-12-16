@@ -280,3 +280,44 @@
   gap: 8px;
   min-height: 44px;
 }
+
+/* v2 */
+.m5-card,
+.m5-item,
+.m5-note {
+  border-radius: 20px;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
+  background: var(--color-surface);
+}
+.m5-note--unread {
+  border-left: 5px solid var(--color-primary);
+}
+.m5-seg {
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+}
+.m5-seg > * {
+  border-radius: 999px;
+}
+.m5-msg__body {
+  border-radius: 6px 20px 20px 20px;
+  padding: 10px 14px;
+}
+.m5-msg--mine .m5-msg__body {
+  border-radius: 20px 6px 20px 20px;
+}
+.m5-composer {
+  padding: 8px;
+  border-radius: 24px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+.m5-day {
+  border-radius: 12px;
+}
+.m5-day--today {
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}

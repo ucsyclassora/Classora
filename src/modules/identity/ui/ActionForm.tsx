@@ -35,6 +35,7 @@ export function ActionForm(props: {
   compact?: boolean;
   footer?: ReactNode;
 }) {
+  const [shown, setShown] = useState<Record<string, boolean>>({});
   const { action, fields, submitLabel, confirmText, destructive, resetOnSuccess, compact, footer } =
     props;
   const { locale } = useLocale();
@@ -115,22 +116,48 @@ export function ActionForm(props: {
                 ))}
               </select>
             ) : (
-              <input
-                id={id}
-                name={f.name}
-                type={f.type}
-                className={styles.input}
-                required={f.required}
-                maxLength={f.maxLength}
-                minLength={f.minLength}
-                autoComplete={f.autoComplete}
-                defaultValue={f.defaultValue}
-                aria-invalid={invalid}
-                aria-describedby={f.hint ? `${id}-hint` : undefined}
-                {...(f.type === 'email'
-                  ? { inputMode: 'email' as const, autoCapitalize: 'none', spellCheck: false }
-                  : {})}
-              />
+              <span className={styles.inputWrap}>
+                <input
+                  id={id}
+                  name={f.name}
+                  type={f.type === 'password' && shown[f.name] ? 'text' : f.type}
+                  className={styles.input}
+                  required={f.required}
+                  maxLength={f.maxLength}
+                  minLength={f.minLength}
+                  autoComplete={f.autoComplete}
+                  defaultValue={f.defaultValue}
+                  aria-invalid={invalid}
+                  aria-describedby={f.hint ? `${id}-hint` : undefined}
+                  {...(f.type === 'email'
+                    ? { inputMode: 'email' as const, autoCapitalize: 'none', spellCheck: false }
+                    : {})}
+                />
+                {f.type === 'password' ? (
+                  <button
+                    type="button"
+                    className={styles.eye}
+                    aria-label={shown[f.name] ? 'Hide password' : 'Show password'}
+                    aria-pressed={Boolean(shown[f.name])}
+                    onClick={() => setShown((v) => ({ ...v, [f.name]: !v[f.name] }))}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="22"
+                      height="22"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                      {shown[f.name] ? null : <path d="M4 20 20 4" />}
+                    </svg>
+                  </button>
+                ) : null}
+              </span>
             )}
             {f.hint ? (
               <span id={`${id}-hint`} className={styles.hint}>

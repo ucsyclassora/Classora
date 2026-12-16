@@ -10,12 +10,14 @@ export function AuthCard(props: { title: string; children: ReactNode }) {
       <section className={`${styles.card} ${styles.authCard}`} aria-labelledby="auth-title">
         <div className={styles.authBrand}>
           <BrandLogo variant="login" />
+          <h1 id="auth-title" className={styles.authTitle}>
+            {props.title}
+          </h1>
         </div>
-        <h1 id="auth-title" className={styles.authTitle}>
-          {props.title}
-        </h1>
-        {props.children}
-        <AboutLink />
+        <div className={styles.authBody}>
+          {props.children}
+          <AboutLink />
+        </div>
       </section>
     </main>
   );

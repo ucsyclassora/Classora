@@ -119,3 +119,81 @@
 .dd {
   margin: 0;
 }
+
+/* v2 */
+.card {
+  border-radius: 22px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  padding: clamp(16px, 3vw, 24px);
+}
+.page {
+  gap: 20px;
+  min-width: 0;
+}
+.title {
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.badge,
+.badgeOk,
+.badgeWarn {
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.input,
+.select,
+.textarea {
+  border-radius: 14px;
+  min-height: 48px;
+}
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+}
+.stat {
+  padding: 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  background: var(--color-surface-2);
+  text-align: left;
+}
+.table th,
+.table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .row > button,
+  .row > :global(.cl-btn) {
+    flex: 1 1 140px;
+  }
+}
