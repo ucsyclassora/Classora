@@ -1,6 +1,7 @@
 // Shared UI shell primitives (client-safe). Modules build against these; they must not fork them.
 export { AppShell } from './AppShell';
-export { Preferences } from './AppShell';
+export { Choice, Preferences } from './Preferences';
+export type { ChoiceOption } from './Preferences';
 export { BrandCache } from './BrandCache';
 export { BrandLogo } from './BrandLogo';
 export { BRAND_VERSION, brandUrl } from './brand';
@@ -16,3 +17,4 @@ export { downloadHref } from './download';
 export { HomeDashboard } from './feed/HomeDashboard';
 export { AboutLink, NotFoundView, PageError, SkipLink } from './pages';
 export { AboutView } from './AboutView';
+export { Segment } from './Segment';

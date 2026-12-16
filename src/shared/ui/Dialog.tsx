@@ -19,12 +19,15 @@ export function Dialog(props: {
   closeLabel: string;
   onClose: () => void;
   children: ReactNode;
-  variant?: 'modal' | 'sheet' | 'drawer';
+  /** `mini` is a small card anchored by `style`; `panel` is a full-height side panel. */
+  variant?: 'modal' | 'sheet' | 'drawer' | 'mini' | 'panel';
   className?: string;
   style?: CSSProperties | undefined;
   /** Extra header controls placed before the close button. */
   actions?: ReactNode;
   onHeaderPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
+  /** Close when the dimmed area outside the dialog is clicked. */
+  closeOnBackdrop?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -49,6 +52,10 @@ export function Dialog(props: {
       className={`cl-dialog cl-dialog--${props.variant ?? 'modal'}${props.className === undefined ? '' : ` ${props.className}`}`}
       style={props.style}
       aria-labelledby={titleId}
+      onPointerDown={(e) => {
+        // a press on the ::backdrop is reported with the <dialog> itself as the target
+        if (props.closeOnBackdrop === true && e.target === e.currentTarget) close.current();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         close.current();

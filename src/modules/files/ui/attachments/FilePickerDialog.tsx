@@ -9,7 +9,7 @@ import {
   type UploadSharing,
 } from '@/shared/contracts';
 import { createTranslator, type MessageKey } from '@/shared/i18n';
-import { useLocale } from '@/shared/ui';
+import { LoadingState, useLocale } from '@/shared/ui';
 import { Dialog } from '@/shared/ui/Dialog';
 import type { FilesApi } from '../api';
 import { formatBytes } from '../format';
@@ -126,7 +126,7 @@ export function FilePickerDialog(
               </button>
             ))}
           </div>
-          {existing.s === 'loading' ? <p role="status">{t('state.loading')}</p> : null}
+          {existing.s === 'loading' ? <LoadingState compact /> : null}
           {existing.s === 'error' ? (
             <p role="alert" className="cl-error">
               {t(existing.key)}

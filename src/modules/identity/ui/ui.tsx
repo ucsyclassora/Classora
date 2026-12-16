@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AboutLink, BrandLogo } from '@/shared/ui';
+import { AboutLink, BrandLogo, Segment } from '@/shared/ui';
 import styles from './identity.module.css';
 
 /** Server-renderable building blocks (no client state). */
@@ -24,12 +24,10 @@ export function AuthCard(props: { title: string; children: ReactNode }) {
 }
 
 export function PageSection(props: { title: string; children: ReactNode; id?: string }) {
-  const id = props.id ?? `s-${props.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
-    <section className={styles.section} aria-labelledby={id}>
-      <h2 id={id}>{props.title}</h2>
+    <Segment title={props.title} level={2} aria-label={props.title}>
       {props.children}
-    </section>
+    </Segment>
   );
 }
 

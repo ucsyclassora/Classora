@@ -7,6 +7,7 @@ import type { MessageKey } from '../../i18n';
 import { ConfirmDialog } from '../Dialog';
 import { PlusIcon, RefreshIcon } from '../icons';
 import { useLocale } from '../LocaleProvider';
+import { Segment } from '../Segment';
 import { EmptyState, ErrorState } from '../states';
 import { useViewer } from '../viewer';
 import { AnnouncementComposer } from './AnnouncementComposer';
@@ -91,27 +92,38 @@ export function Feed(props: { api?: ClassoraApi }) {
   };
 
   return (
-    <section className="cl-feed" aria-labelledby="feed-heading">
-      <div className="cl-pagehead">
-        <h2 id="feed-heading">{t('feed.title')}</h2>
-        <div className="cl-actions">
-          <button
-            type="button"
-            className="cl-btn cl-btn--ghost"
-            onClick={() => void load()}
-            disabled={busy}
-          >
-            <RefreshIcon size={18} />
-            {t('feed.refresh')}
-          </button>
-          {canCreate ? (
-            <button type="button" className="cl-btn" onClick={() => setComposer({ editId: null })}>
-              <PlusIcon size={18} />
-              {t('announce.new')}
+    <div className="cl-feed">
+      <Segment
+        level={2}
+        titleId="feed-heading"
+        title={t('feed.title')}
+        tools={
+          <>
+            {canCreate ? (
+              <button
+                type="button"
+                className="cl-btn cl-btn--sm"
+                aria-label={t('announce.new')}
+                title={t('announce.new')}
+                onClick={() => setComposer({ editId: null })}
+              >
+                <PlusIcon size={16} />
+                <span className="cl-btn__label">{t('announce.new')}</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={`cl-iconbtn cl-refresh${busy ? ' cl-refresh--busy' : ''}`}
+              aria-label={t('feed.refresh')}
+              title={t('feed.refresh')}
+              onClick={() => void load()}
+              disabled={busy}
+            >
+              <RefreshIcon />
             </button>
-          ) : null}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {state.status === 'loading' ? (
         <div role="status">
@@ -183,6 +195,6 @@ export function Feed(props: { api?: ClassoraApi }) {
           onCancel={() => setDoomed(null)}
         />
       )}
-    </section>
+    </div>
   );
 }

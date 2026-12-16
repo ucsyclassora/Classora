@@ -58,6 +58,25 @@ export const CloseIcon = icon(<path d="M6 6l12 12M18 6L6 18" />);
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
 export const MinusIcon = icon(<path d="M5 12h14" />);
 export const RefreshIcon = icon(<path d="M20 11a8 8 0 10-2 6M20 5v6h-6" />);
+export const ChevronLeftIcon = icon(<path d="M15 6l-6 6 6 6" />);
+export const ChevronRightIcon = icon(<path d="M9 6l6 6-6 6" />);
+export const CheckIcon = icon(<path d="M5 12.5l4.500 4.500L19 7.500" />);
+export const CheckSquareIcon = icon(<path d="M4 4h16v16H4zM8 12.500l3 3 5-6" />);
+export const ListIcon = icon(
+  <path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01" />,
+);
+export const ClockIcon = icon(<path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2" />);
+export const TrashIcon = icon(<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" />);
+export const ExpandIcon = icon(<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />);
+export const CollapseIcon = icon(<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7" />);
+export const SettingsIcon = icon(<path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6" />);
+export const SunIcon = icon(
+  <path d="M12 16a4 4 0 100-8 4 4 0 000 8zM12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800" />,
+);
+export const MoonIcon = icon(<path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z" />);
+export const MonitorIcon = icon(<path d="M3 4h18v12H3zM8 20h8M12 16v4" />);
+export const LogoutIcon = icon(<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />);
+
 export const ChevronIcon = icon(<path d="M6 9l6 6 6-6" />);
 export const PaperclipIcon = icon(
   <path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.3 3.3 0 014.700 4.700L9.200 17.200a1.700 1.700 0 01-2.400-2.400L14.500 7" />,

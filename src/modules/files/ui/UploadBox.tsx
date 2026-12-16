@@ -10,7 +10,7 @@ import type {
   UploadSharing,
 } from '@/shared/contracts';
 import { createTranslator, type MessageKey } from '@/shared/i18n';
-import { useLocale } from '@/shared/ui';
+import { LoadingState, useLocale } from '@/shared/ui';
 import { DEFAULT_UPLOAD_POLICY } from '../domain/policy';
 import { createFilesApi, type FilesApi } from './api';
 import { formatBytes } from './format';
@@ -132,7 +132,7 @@ export function UploadBox(props: UploadBoxProps) {
 
   return (
     <div className="cl-stack">
-      {options.s === 'loading' ? <p role="status">{t('state.loading')}</p> : null}
+      {options.s === 'loading' ? <LoadingState compact /> : null}
       {options.s === 'error' ? (
         <div role="alert">
           <p className="cl-error">

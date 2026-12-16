@@ -25,10 +25,13 @@ const redirect = (url: string): void => window.location.replace(url);
 export function Splash() {
   const { t } = useLocale();
   return (
-    <div className="cl-splash" role="status">
+    <div className="cl-splash cl-boot" role="status">
+      <span className="cl-boot__aura" aria-hidden="true" />
       <BrandLogo variant="splash" />
-      <i className="cl-liquid" aria-hidden="true" />
-      <span>{t('state.loading')}</span>
+      <span className="cl-boot__track" aria-hidden="true">
+        <i />
+      </span>
+      <span className="cl-sr-only">{t('state.loading')}</span>
     </div>
   );
 }
@@ -50,61 +53,41 @@ export function AuthGate(props: {
   const [gate, setGate] = useState<Gate>({ s: 'loading' });
   const [unread, setUnread] = useState(0);
 
-  const load = useCallback(
-    async (cached: Viewer | null = null) => {
-      setGate(cached ? { s: 'ready', viewer: cached } : { s: 'loading' });
-      const me = await api.me();
-      try {
-        window.sessionStorage.removeItem('cl-viewer');
-      } catch {
-        /* storage blocked */
-      }
-      if (me.ok) {
-        if (me.data.accountStatus === 'disabled') setGate({ s: 'disabled' });
-        else if (me.data.accountStatus !== 'approved') {
-          setGate({ s: 'leaving' });
-          go('/accounts/status');
-        } else {
-          const viewer: Viewer = {
-            userId: me.data.profile.id,
-            displayName: me.data.profile.displayName,
-            role: me.data.role,
-            permissions: me.data.permissions,
-          };
-          clearNotepadBuffers(viewer.userId); // drop anything another account left in this tab
-          setGate({ s: 'ready', viewer });
-          try {
-            window.sessionStorage.setItem('cl-viewer', JSON.stringify(viewer));
-          } catch {
-            /* storage blocked */
-          }
-        }
-        return;
-      }
-      const { code, status } = me.error;
-      if (status === 401 || code === 'UNAUTHENTICATED') {
-        setGate({ s: 'leaving' });
-        go(
-          `/auth/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
-        );
-      } else if (code === 'ACCOUNT_DISABLED') setGate({ s: 'disabled' });
-      else if (code.startsWith('ACCOUNT_')) {
+  const load = useCallback(async () => {
+    setGate({ s: 'loading' });
+    const me = await api.me();
+    if (me.ok) {
+      if (me.data.accountStatus === 'disabled') setGate({ s: 'disabled' });
+      else if (me.data.accountStatus !== 'approved') {
         setGate({ s: 'leaving' });
         go('/accounts/status');
-      } else setGate({ s: 'error' });
-    },
-    [api, go],
-  );
+      } else {
+        const viewer: Viewer = {
+          userId: me.data.profile.id,
+          displayName: me.data.profile.displayName,
+          role: me.data.role,
+          permissions: me.data.permissions,
+        };
+        clearNotepadBuffers(viewer.userId); // drop anything another account left in this tab
+        setGate({ s: 'ready', viewer });
+      }
+      return;
+    }
+    const { code, status } = me.error;
+    if (status === 401 || code === 'UNAUTHENTICATED') {
+      setGate({ s: 'leaving' });
+      go(
+        `/auth/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+      );
+    } else if (code === 'ACCOUNT_DISABLED') setGate({ s: 'disabled' });
+    else if (code.startsWith('ACCOUNT_')) {
+      setGate({ s: 'leaving' });
+      go('/accounts/status');
+    } else setGate({ s: 'error' });
+  }, [api, go]);
 
   useEffect(() => {
-    // Show the last known screen at once after a full reload, then re-check with the server.
-    let cached: Viewer | null = null;
-    try {
-      cached = JSON.parse(window.sessionStorage.getItem('cl-viewer') ?? 'null') as Viewer | null;
-    } catch {
-      /* no cache */
-    }
-    void load(cached);
+    void load();
     // Runs once per full page load; client navigations keep the same layout instance.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

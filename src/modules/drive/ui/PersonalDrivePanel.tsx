@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classoraApi, type ClassoraApi } from '@/shared/api-client';
 import type { PersonalDriveStatus } from '@/shared/contracts';
 import { createTranslator, formatInstant, type MessageKey } from '@/shared/i18n';
-import { useLocale } from '@/shared/ui';
+import { LoadingState, useLocale } from '@/shared/ui';
 import { ConfirmDialog } from '@/shared/ui/Dialog';
 
 export type PersonalDriveApi = Pick<
@@ -83,7 +83,7 @@ export function PersonalDrivePanel(props: PersonalDrivePanelProps) {
           {t(result.key)}
         </p>
       )}
-      {load.s === 'loading' ? <p role="status">{t('state.loading')}</p> : null}
+      {load.s === 'loading' ? <LoadingState compact /> : null}
       {load.s === 'error' ? (
         <div role="alert">
           <p className="cl-error">{t(load.key)}</p>

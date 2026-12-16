@@ -22,6 +22,8 @@ export interface NavEntry {
   labelKey: MessageKey;
   icon: NavIconName;
   group: 'main' | 'manage';
+  /** Other path prefixes that belong to this entry (detail pages of tabs it hosts). */
+  alsoActive?: readonly string[];
   /** Shown when the viewer holds at least one of these. Absent = every approved account. */
   anyOf?: readonly string[];
 }
@@ -35,16 +37,15 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { href: '/files', labelKey: 'nav.files', icon: 'folder', group: 'main' },
   { href: '/calendar', labelKey: 'nav.calendar', icon: 'calendar', group: 'main' },
   { href: '/notifications', labelKey: 'nav.notifications', icon: 'bell', group: 'main' },
-  { href: '/classroom', labelKey: 'nav.classroom', icon: 'school', group: 'main' },
+  {
+    href: '/classroom',
+    labelKey: 'nav.classroom',
+    icon: 'school',
+    group: 'main',
+    alsoActive: ['/academic-years'],
+  },
   { href: '/drive', labelKey: 'nav.drive', icon: 'cloud', group: 'main' },
   { href: '/accounts/me', labelKey: 'nav.account', icon: 'user', group: 'main' },
-  {
-    href: '/academic-years',
-    labelKey: 'nav.years',
-    icon: 'years',
-    group: 'manage',
-    anyOf: ['years.manage', 'memberships.manage'],
-  },
   {
     href: '/archive',
     labelKey: 'nav.archive',
@@ -85,10 +86,15 @@ export function visibleNav(permissions: readonly string[]): NavEntry[] {
 }
 
 /** The single entry to mark `aria-current`: the longest href that contains the current path. */
-export function activeHref(entries: readonly { href: string }[], path: string): string | null {
+export function activeHref(
+  entries: readonly { href: string; alsoActive?: readonly string[] }[],
+  path: string,
+): string | null {
+  const within = (base: string): boolean =>
+    base === '/' ? path === '/' : path === base || path.startsWith(`${base}/`);
   let best: string | null = null;
-  for (const { href } of entries) {
-    const hit = href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+  for (const { href, alsoActive } of entries) {
+    const hit = within(href) || (alsoActive ?? []).some(within);
     if (hit && (best === null || href.length > best.length)) best = href;
   }
   return best;

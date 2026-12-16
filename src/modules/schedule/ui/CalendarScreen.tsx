@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 import {
   AcademicYear as YearSchema,
@@ -11,7 +11,8 @@ import {
   type Subject,
 } from '@/shared/contracts';
 import { formatInstant } from '@/shared/i18n';
-import { EmptyState, ErrorState, LoadingState, useLocale } from '@/shared/ui';
+import { Dialog, EmptyState, ErrorState, Segment, useLocale } from '@/shared/ui';
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/shared/ui/icons';
 import { calendarErrorText, useCalendarText } from '../i18n';
 import { Reminder as ReminderSchema, type Reminder, type RsvpValue } from '../schemas';
 import { addDays, addMonths, eventDates, monthGrid, toInstant, toZoned } from '../time';
@@ -94,7 +95,6 @@ export function CalendarScreen(props: {
   const today = toZoned(now()).date;
   const [month, setMonth] = useState(today.slice(0, 7));
   const [selected, setSelected] = useState(today);
-  const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [openId, setOpenId] = useState<string | null>(props.initialEventId ?? null);
@@ -102,26 +102,53 @@ export function CalendarScreen(props: {
   const [message, setMessage] = useState<string | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
 
-  const grid = useMemo(() => monthGrid(month), [month]);
+  // Months already fetched stay here, so switching back and forth never waits; the neighbours are fetched ahead.
+  const cache = useRef(new Map<string, CalendarEvent[]>());
+  const [, rerender] = useState(0);
+  const [tick, setTick] = useState(0);
+  const rangeKey = (g: { from: string; to: string }) => `${g.from}|${g.to}`;
 
-  const load = useCallback(async () => {
-    setError(null);
-    const [list, mine] = await Promise.all([
-      api.listEvents(grid.from, grid.to),
-      api.listReminders(),
-    ]);
-    if (!list.ok) {
-      setError(calendarErrorText(t, list.error.code));
-      return;
-    }
-    setEvents(list.data);
-    if (mine.ok) setReminders(mine.data);
-  }, [api, grid.from, grid.to, t]);
+  const grid = useMemo(() => monthGrid(month), [month]);
+  const events = cache.current.get(rangeKey(grid)) ?? null;
+
+  const fetchRange = useCallback(
+    async (g: { from: string; to: string }) => {
+      const list = await api.listEvents(g.from, g.to);
+      if (list.ok) {
+        cache.current.set(`${g.from}|${g.to}`, list.data);
+        rerender((n) => n + 1);
+      }
+      return list;
+    },
+    [api],
+  );
 
   useEffect(() => {
-    setEvents(null);
-    void load();
-  }, [load]);
+    let live = true;
+    void (async () => {
+      const here = monthGrid(month);
+      if (!cache.current.has(`${here.from}|${here.to}`)) {
+        const list = await fetchRange(here);
+        if (live) setError(list.ok ? null : calendarErrorText(t, list.error.code));
+      } else setError(null);
+      for (const next of [addMonths(month, 1), addMonths(month, -1)]) {
+        if (!live) return;
+        const g = monthGrid(next);
+        if (!cache.current.has(`${g.from}|${g.to}`)) await fetchRange(g);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [month, tick, fetchRange, t]);
+
+  const loadReminders = useCallback(async () => {
+    const mine = await api.listReminders();
+    if (mine.ok) setReminders(mine.data);
+  }, [api]);
+  useEffect(() => {
+    void loadReminders();
+  }, [loadReminders]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
@@ -131,11 +158,24 @@ export function CalendarScreen(props: {
     return map;
   }, [events]);
 
+  const go = (delta: number) => {
+    const next = addMonths(month, delta);
+    setMonth(next);
+    setSelected(next === today.slice(0, 7) ? today : `${next}-01`);
+  };
+
   const opened = events?.find((e) => e.id === openId) ?? null;
   const dayEvents = byDay.get(selected) ?? [];
   const failure = (code: string) => setAlert(calendarErrorText(t, code));
+  /** Re-reads the visible month in place (no blank grid) and lets the other months be fetched again. */
   const refresh = async () => {
-    await load();
+    const list = await fetchRange(grid);
+    const fresh = cache.current.get(rangeKey(grid));
+    cache.current.clear();
+    if (fresh !== undefined) cache.current.set(rangeKey(grid), fresh);
+    setError(list.ok ? null : calendarErrorText(t, list.error.code));
+    setTick((n) => n + 1);
+    await loadReminders();
   };
 
   const weekdays = useMemo(
@@ -160,44 +200,38 @@ export function CalendarScreen(props: {
       : `${formatInstant(e.startsAt, locale, { dateStyle: 'short', timeStyle: 'short' })} – ${formatInstant(e.endsAt, locale, { dateStyle: 'short', timeStyle: 'short' })}`;
 
   return (
-    <div className="m5-cal">
-      <div className="m5-cal__bar">
-        <button
-          type="button"
-          className="cl-btn cl-btn--ghost"
-          onClick={() => setMonth(addMonths(month, -1))}
-        >
-          {t('cal.prev')}
-        </button>
-        <h2 className="m5-cal__title" aria-live="polite">
-          {monthLabel}
-        </h2>
-        <button
-          type="button"
-          className="cl-btn cl-btn--ghost"
-          onClick={() => setMonth(addMonths(month, 1))}
-        >
-          {t('cal.next')}
-        </button>
-        <button
-          type="button"
-          className="cl-btn cl-btn--ghost"
-          onClick={() => {
-            setMonth(today.slice(0, 7));
-            setSelected(today);
-          }}
-        >
-          {t('cal.today')}
-        </button>
-        {canManage ? (
-          <button type="button" className="cl-btn" onClick={() => setForm({ event: null })}>
-            {t('cal.new')}
-          </button>
-        ) : null}
-      </div>
+    <div className="cl-page">
+      <Segment
+        tone="page"
+        level={1}
+        title={<span aria-live="polite">{monthLabel}</span>}
+        tools={
+          <>
+            <button
+              type="button"
+              className="cl-iconbtn"
+              aria-label={t('cal.prev')}
+              title={t('cal.prev')}
+              onClick={() => go(-1)}
+            >
+              <ChevronLeftIcon />
+            </button>
+            <button
+              type="button"
+              className="cl-iconbtn"
+              aria-label={t('cal.next')}
+              title={t('cal.next')}
+              onClick={() => go(1)}
+            >
+              <ChevronRightIcon />
+            </button>
+          </>
+        }
+      />
 
-      {error !== null ? <ErrorState message={error} onRetry={() => void load()} /> : null}
-      {events === null && error === null ? <LoadingState /> : null}
+      {error !== null && events === null ? (
+        <ErrorState message={error} onRetry={() => setTick((n) => n + 1)} />
+      ) : null}
       {alert !== null ? (
         <p role="alert" className="m5-alert">
           {alert}
@@ -209,8 +243,8 @@ export function CalendarScreen(props: {
         </p>
       ) : null}
 
-      {events !== null ? (
-        <div className="m5-grid" role="grid" aria-label={monthLabel}>
+      <Segment aria-label={monthLabel}>
+        <div className="m5-grid" role="grid" aria-label={monthLabel} aria-busy={events === null}>
           {weekdays.map((w, i) => (
             <div key={i} className="m5-grid__head" role="columnheader">
               {w}
@@ -249,39 +283,46 @@ export function CalendarScreen(props: {
             );
           })}
         </div>
-      ) : null}
+      </Segment>
 
-      {events !== null ? (
-        <section className="m5-card" aria-label={t('cal.agenda', { date: selected })}>
-          <h3 className="m5-h2">{t('cal.agenda', { date: selected })}</h3>
-          {dayEvents.length === 0 ? <EmptyState title={t('cal.noEvents')} /> : null}
-          <ul className="m5-plain">
-            {dayEvents.map((e) => (
-              <li key={e.id}>
-                <button type="button" className="m5-item" onClick={() => setOpenId(e.id)}>
-                  <span>
-                    <strong>{e.title}</strong>
-                    <br />
-                    <span className="m5-muted">{timeText(e)}</span>
-                  </span>
-                  {e.cancelledAt !== null ? (
-                    <span className="m5-muted">{t('cal.cancelled')}</span>
-                  ) : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <Segment title={t('cal.agenda', { date: selected })} level={2}>
+        {dayEvents.length === 0 && events !== null ? (
+          <EmptyState title={t('cal.noEvents')} />
+        ) : null}
+        <ul className="m5-plain">
+          {dayEvents.map((e) => (
+            <li key={e.id}>
+              <button type="button" className="m5-item" onClick={() => setOpenId(e.id)}>
+                <span>
+                  <strong>{e.title}</strong>
+                  <br />
+                  <span className="m5-muted">{timeText(e)}</span>
+                </span>
+                {e.cancelledAt !== null ? (
+                  <span className="m5-muted">{t('cal.cancelled')}</span>
+                ) : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Segment>
 
       {opened !== null ? (
-        <section className="m5-card" aria-label={opened.title}>
-          <div className="m5-row">
-            <h3 className="m5-h2">{opened.title}</h3>
-            <button type="button" className="cl-btn cl-btn--ghost" onClick={() => setOpenId(null)}>
-              {t('cal.close')}
+        <Segment
+          title={opened.title}
+          level={2}
+          tools={
+            <button
+              type="button"
+              className="cl-iconbtn"
+              aria-label={t('cal.close')}
+              title={t('cal.close')}
+              onClick={() => setOpenId(null)}
+            >
+              <CloseIcon />
             </button>
-          </div>
+          }
+        >
           <p className="m5-muted">
             {timeText(opened)} · {t(`cal.vis.${opened.visibility}`)}
             {opened.cancelledAt !== null ? ` · ${t('cal.cancelled')}` : ''}
@@ -406,7 +447,7 @@ export function CalendarScreen(props: {
               ) : null}
             </>
           ) : null}
-        </section>
+        </Segment>
       ) : null}
 
       {form !== null ? (
@@ -504,114 +545,119 @@ function EventForm(props: {
   };
 
   return (
-    <form
-      className="m5-card m5-form"
-      aria-label={event === null ? t('cal.new') : t('cal.edit')}
-      onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}
+    <Dialog
+      title={event === null ? t('cal.new') : t('cal.edit')}
+      closeLabel={t('cal.close')}
+      onClose={() => props.onClose()}
     >
-      <label className="m5-field">
-        <span>{t('cal.f.title')}</span>
-        <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
-      </label>
-      <label className="m5-field">
-        <span>{t('cal.f.description')}</span>
-        <textarea
-          value={description}
-          maxLength={4000}
-          rows={3}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </label>
-      <label className="m5-check">
-        <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
-        <span>{t('cal.f.allDay')}</span>
-      </label>
-      <label className="m5-field">
-        <span>{t('cal.f.date')}</span>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      </label>
-      {allDay ? (
+      <form
+        className="m5-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
         <label className="m5-field">
-          <span>{t('cal.f.endDate')}</span>
-          <input
-            type="date"
-            value={endDate}
-            min={date}
-            onChange={(e) => setEndDate(e.target.value)}
+          <span>{t('cal.f.title')}</span>
+          <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+        </label>
+        <label className="m5-field">
+          <span>{t('cal.f.description')}</span>
+          <textarea
+            value={description}
+            maxLength={4000}
+            rows={3}
+            onChange={(e) => setDescription(e.target.value)}
           />
         </label>
-      ) : (
-        <div className="m5-row">
-          <label className="m5-field">
-            <span>{t('cal.f.start')}</span>
-            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-          </label>
-          <label className="m5-field">
-            <span>{t('cal.f.end')}</span>
-            <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
-          </label>
-        </div>
-      )}
-      <p className="m5-muted">{t('cal.timesNote')}</p>
-      <label className="m5-field">
-        <span>{t('cal.f.visibility')}</span>
-        <select
-          value={visibility}
-          onChange={(e) => setVisibility(e.target.value as typeof visibility)}
-        >
-          <option value="class">{t('cal.vis.class')}</option>
-          <option value="subject">{t('cal.vis.subject')}</option>
-          <option value="invited">{t('cal.vis.invited')}</option>
-        </select>
-      </label>
-      {visibility === 'subject' ? (
+        <label className="m5-check">
+          <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
+          <span>{t('cal.f.allDay')}</span>
+        </label>
         <label className="m5-field">
-          <span>{t('cal.f.subject')}</span>
-          <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
-            <option value="">{t('cal.f.pickSubject')}</option>
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
+          <span>{t('cal.f.date')}</span>
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        {allDay ? (
+          <label className="m5-field">
+            <span>{t('cal.f.endDate')}</span>
+            <input
+              type="date"
+              value={endDate}
+              min={date}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
+          </label>
+        ) : (
+          <div className="m5-row">
+            <label className="m5-field">
+              <span>{t('cal.f.start')}</span>
+              <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+            </label>
+            <label className="m5-field">
+              <span>{t('cal.f.end')}</span>
+              <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+            </label>
+          </div>
+        )}
+        <p className="m5-muted">{t('cal.timesNote')}</p>
+        <label className="m5-field">
+          <span>{t('cal.f.visibility')}</span>
+          <select
+            value={visibility}
+            onChange={(e) => setVisibility(e.target.value as typeof visibility)}
+          >
+            <option value="class">{t('cal.vis.class')}</option>
+            <option value="subject">{t('cal.vis.subject')}</option>
+            <option value="invited">{t('cal.vis.invited')}</option>
           </select>
         </label>
-      ) : null}
-      {visibility === 'invited' ? (
-        <fieldset className="m5-field">
-          <legend>{t('cal.f.people')}</legend>
-          {people.map((p) => (
-            <label key={p.id} className="m5-check">
-              <input
-                type="checkbox"
-                checked={invited.includes(p.id)}
-                onChange={(e) =>
-                  setInvited((list) =>
-                    e.target.checked ? [...list, p.id] : list.filter((id) => id !== p.id),
-                  )
-                }
-              />
-              <span>{p.displayName}</span>
-            </label>
-          ))}
-        </fieldset>
-      ) : null}
-      {problem !== null ? (
-        <p role="alert" className="m5-alert">
-          {problem}
-        </p>
-      ) : null}
-      <div className="m5-row">
-        <button type="submit" className="cl-btn" disabled={busy}>
-          {t('cal.save')}
-        </button>
-        <button type="button" className="cl-btn cl-btn--ghost" onClick={() => props.onClose()}>
-          {t('cal.close')}
-        </button>
-      </div>
-    </form>
+        {visibility === 'subject' ? (
+          <label className="m5-field">
+            <span>{t('cal.f.subject')}</span>
+            <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+              <option value="">{t('cal.f.pickSubject')}</option>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {visibility === 'invited' ? (
+          <fieldset className="m5-field">
+            <legend>{t('cal.f.people')}</legend>
+            {people.map((p) => (
+              <label key={p.id} className="m5-check">
+                <input
+                  type="checkbox"
+                  checked={invited.includes(p.id)}
+                  onChange={(e) =>
+                    setInvited((list) =>
+                      e.target.checked ? [...list, p.id] : list.filter((id) => id !== p.id),
+                    )
+                  }
+                />
+                <span>{p.displayName}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+        {problem !== null ? (
+          <p role="alert" className="m5-alert">
+            {problem}
+          </p>
+        ) : null}
+        <div className="m5-row">
+          <button type="submit" className="cl-btn" disabled={busy}>
+            {t('cal.save')}
+          </button>
+          <button type="button" className="cl-btn cl-btn--ghost" onClick={() => props.onClose()}>
+            {t('cal.close')}
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

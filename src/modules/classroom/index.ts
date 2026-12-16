@@ -24,9 +24,9 @@ export {
 export { getClassroomRuntime, getClassroomPort } from './server';
 export {
   AcademicYearDetailPage,
-  AcademicYearsPage,
   ClassroomPage,
   SubjectDetailPage,
-  SubjectsPage,
+  parseClassroomTab,
 } from './ui/pages';
+export type { ClassroomTab } from './ui/pages';
 export { createClassroomHandlers } from './http';

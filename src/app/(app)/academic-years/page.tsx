@@ -1,11 +1,9 @@
+import { redirect } from 'next/navigation';
 import { pageMetadata } from '@/shared/i18n/page-title';
-import { AcademicYearsPage } from '@/modules/classroom';
-import { createYearAction } from './actions';
 
 export const generateMetadata = () => pageMetadata('nav.years');
 
-export const dynamic = 'force-dynamic';
-
-export default function Page() {
-  return <AcademicYearsPage createYear={createYearAction} />;
+/** Academic years live in the Classroom page; this address stays valid for old links. */
+export default function Page(): never {
+  redirect('/classroom?tab=years');
 }

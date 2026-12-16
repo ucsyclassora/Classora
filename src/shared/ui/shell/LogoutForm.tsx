@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 'use client';
 import type { ReactNode } from 'react';
+import { LogoutIcon } from '../icons';
 import { useLocale } from '../LocaleProvider';
 import { clearNotepadBuffers } from '../notepad/buffer';
 
@@ -9,13 +10,15 @@ export function LogoutForm(props: { logout: (formData: FormData) => Promise<unkn
   const { t } = useLocale();
   return (
     <form
+      className="cl-logoutform"
       action={async (formData: FormData) => {
         await props.logout(formData);
       }}
       onSubmit={() => clearNotepadBuffers()}
     >
       <button type="submit" className="cl-btn cl-btn--ghost">
-        {t('shell.logout')}
+        <LogoutIcon size={18} />
+        <span>{t('shell.logout')}</span>
       </button>
     </form>
   );

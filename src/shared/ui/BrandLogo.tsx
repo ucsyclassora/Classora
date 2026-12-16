@@ -15,7 +15,7 @@ const VARIANTS: Readonly<Record<BrandLogoVariant, Source>> = {
     srcSet: `${brandUrl('logo-384.png')} 1x, ${brandUrl('logo-768.png')} 2x`,
     size: 200,
   },
-  splash: { src: brandUrl('icon-512.png'), size: 240 },
+  splash: { src: brandUrl('icon-512.png'), size: 152 },
   login: {
     src: brandUrl('logo-384.png'),
     srcSet: `${brandUrl('logo-384.png')} 1x, ${brandUrl('logo-768.png')} 2x`,

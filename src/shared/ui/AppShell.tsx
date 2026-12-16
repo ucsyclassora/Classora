@@ -22,7 +22,7 @@ import {
   UserIcon,
 } from './icons';
 import { useLocale } from './LocaleProvider';
-import { useTheme } from './ThemeProvider';
+import { Preferences } from './Preferences';
 import {
   BOTTOM_NAV_HREFS,
   activeHref,
@@ -49,46 +49,6 @@ const ICONS: Readonly<Record<NavIconName, (p: { size?: number }) => ReactNode>> 
   shield: ShieldIcon,
   info: InfoIcon,
 };
-
-export function Preferences() {
-  const { locale, setLocale, t } = useLocale();
-  const { preference, setPreference } = useTheme();
-  const localeId = useId();
-  const themeId = useId();
-  return (
-    <>
-      <label className="cl-sr-only" htmlFor={localeId}>
-        {t('topbar.language')}
-      </label>
-      <select
-        id={localeId}
-        className="cl-select"
-        value={locale}
-        onChange={(e) => setLocale(e.target.value === 'my' ? 'my' : 'en')}
-      >
-        <option value="en">{t('locale.en')}</option>
-        <option value="my">{t('locale.my')}</option>
-      </select>
-      <label className="cl-sr-only" htmlFor={themeId}>
-        {t('topbar.theme')}
-      </label>
-      <select
-        id={themeId}
-        className="cl-select"
-        value={preference}
-        onChange={(e) =>
-          setPreference(
-            e.target.value === 'dark' ? 'dark' : e.target.value === 'light' ? 'light' : 'system',
-          )
-        }
-      >
-        <option value="system">{t('theme.system')}</option>
-        <option value="light">{t('theme.light')}</option>
-        <option value="dark">{t('theme.dark')}</option>
-      </select>
-    </>
-  );
-}
 
 function NavLinks(props: {
   entries: readonly NavEntry[];
@@ -188,13 +148,20 @@ function UserMenu(props: { viewer: Viewer; logoutForm?: ReactNode }) {
       <div id={panelId} className="cl-usermenu__panel" hidden={!open}>
         <p className="cl-usermenu__name">{props.viewer.displayName}</p>
         <p className="cl-muted">{t(`role.label.${props.viewer.role}`)}</p>
-        <Link href="/accounts/me" className="cl-menulink" onClick={() => setOpen(false)}>
-          {t('nav.account')}
+        <div className="cl-usermenu__row">
+          <Link href="/accounts/me" className="cl-menulink" onClick={() => setOpen(false)}>
+            <UserIcon size={18} />
+            <span>{t('nav.account')}</span>
+          </Link>
+          {props.logoutForm}
+        </div>
+        <Link href="/about" className="cl-menulink" onClick={() => setOpen(false)}>
+          <InfoIcon size={18} />
+          <span>{t('nav.about')}</span>
         </Link>
         <div className="cl-usermenu__prefs">
           <Preferences />
         </div>
-        {props.logoutForm}
       </div>
     </div>
   );
@@ -222,15 +189,6 @@ export function AppShell(props: {
   return (
     <div className="cl-shell">
       <header className="cl-topbar">
-        <button
-          type="button"
-          className="cl-iconbtn cl-topbar__menu"
-          aria-label={t('shell.openMenu')}
-          aria-haspopup="dialog"
-          onClick={() => setDrawer(true)}
-        >
-          <MenuIcon />
-        </button>
         <Link href="/" className="cl-brandlink">
           <BrandLogo variant="header" />
           <span className="cl-brandlink__name" aria-hidden="true">
@@ -253,10 +211,6 @@ export function AppShell(props: {
       </header>
       <nav className="cl-sidenav" aria-label={t('nav.primary')}>
         <GroupedNav entries={entries} current={current} />
-        <NavLinks
-          entries={[{ href: '/about', labelKey: 'nav.about', icon: 'info', group: 'main' }]}
-          current={props.currentPath}
-        />
       </nav>
       <main id="main-content" className="cl-main" tabIndex={-1}>
         {props.children}
@@ -293,3 +247,5 @@ export function AppShell(props: {
     </div>
   );
 }
+
+export { Preferences };

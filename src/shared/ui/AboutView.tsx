@@ -2,7 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { APP_INFO } from '../app-info';
-import { Preferences } from './AppShell';
+import { Preferences } from './Preferences';
 import { BrandLogo } from './BrandLogo';
 import { GmailIcon, TelegramIcon } from './icons';
 import { useLocale } from './LocaleProvider';

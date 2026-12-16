@@ -3,12 +3,22 @@ import type { ReactNode } from 'react';
 import { useLocale } from './LocaleProvider';
 
 /** Required states every module must use (loading / empty / error / permission denied / success). */
-export function LoadingState(props: { label?: string }) {
+export function LoadingState(props: { label?: string; compact?: boolean }) {
   const { t } = useLocale();
   return (
-    <div className="cl-state cl-loading" role="status" aria-live="polite">
-      <i aria-hidden="true" />
-      <span>{props.label ?? t('state.loading')}</span>
+    <div
+      className={`cl-state cl-loading${props.compact === true ? ' cl-loading--compact' : ''}`}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="cl-loading__pill">
+        <span className="cl-dots" aria-hidden="true">
+          <b />
+          <b />
+          <b />
+        </span>
+        <span className="cl-loading__label">{props.label ?? t('state.loading')}</span>
+      </div>
     </div>
   );
 }

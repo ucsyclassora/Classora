@@ -70,7 +70,7 @@
 }
 .textarea {
   min-height: 200px;
-  resize: vertical;
+  resize: none;
 }
 .form {
   display: grid;
@@ -196,4 +196,14 @@
   .row > :global(.cl-btn) {
     flex: 1 1 140px;
   }
+}
+
+/* Segment look shared by every page (tokens come from globals.css) */
+.card {
+  border-color: var(--edge);
+  border-radius: var(--seg-radius);
+  background: var(--seg-bg);
+  box-shadow: var(--seg-shadow);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }

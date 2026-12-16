@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { z } from 'zod';
 import {
@@ -8,7 +7,8 @@ import {
   type Notification,
 } from '@/shared/contracts';
 import { formatInstant } from '@/shared/i18n';
-import { EmptyState, ErrorState, LoadingState, useLocale } from '@/shared/ui';
+import { Dialog, EmptyState, ErrorState, LoadingState, Segment, useLocale } from '@/shared/ui';
+import { CheckIcon, SettingsIcon } from '@/shared/ui/icons';
 import {
   notificationErrorText,
   useNotificationText,
@@ -124,11 +124,11 @@ export function NotificationsScreen(props: {
   api?: NotificationsApi;
   onUnreadChange?: (count: number) => void;
 }) {
-  const { viewer, api = httpNotificationsApi } = props;
+  const { api = httpNotificationsApi } = props;
   const t = useNotificationText();
   const { locale, t: shared } = useLocale();
-  const canAnnounce = viewer.permissions.includes('announcements.manage');
 
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [items, setItems] = useState<Notification[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -204,93 +204,132 @@ export function NotificationsScreen(props: {
   };
 
   return (
-    <div className="m5-cal">
-      <div className="m5-row">
-        <h2 className="m5-h2">
-          {t('n.title')} {unread > 0 ? <span className="m5-badge">{unread}</span> : null}
-        </h2>
-        <button
-          type="button"
-          className="cl-btn cl-btn--ghost"
-          disabled={unread === 0}
-          onClick={() => void markRead({ all: true })}
-        >
-          {t('n.markAll')}
-        </button>
-      </div>
-      {alert !== null ? (
-        <p role="alert" className="m5-alert">
-          {alert}
-        </p>
-      ) : null}
-      {status !== null ? (
-        <p role="status" className="m5-muted">
-          {status}
-        </p>
-      ) : null}
+    <div className="cl-page">
+      <Segment
+        tone="page"
+        level={1}
+        titleId="notifications-title"
+        title={
+          <>
+            {t('n.title')} {unread > 0 ? <span className="m5-badge">{unread}</span> : null}
+          </>
+        }
+        tools={
+          <>
+            <button
+              type="button"
+              className="cl-btn cl-btn--ghost cl-btn--sm"
+              disabled={unread === 0}
+              aria-label={t('n.markAll')}
+              title={t('n.markAll')}
+              onClick={() => void markRead({ all: true })}
+            >
+              <CheckIcon size={16} />
+              <span className="cl-btn__label">{t('n.markAll')}</span>
+            </button>
+            <button
+              type="button"
+              className="cl-iconbtn"
+              aria-label={t('n.prefs')}
+              title={t('n.prefs')}
+              aria-haspopup="dialog"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <SettingsIcon />
+            </button>
+          </>
+        }
+      />
 
-      {error !== null ? <ErrorState message={error} onRetry={() => void load()} /> : null}
-      {items === null && error === null ? <LoadingState /> : null}
-      {items !== null && items.length === 0 ? <EmptyState title={t('n.empty')} /> : null}
-      <ul className="m5-plain">
-        {(items ?? []).map((n) => {
-          const text = describe(n, t);
-          const href = notificationHref(n);
-          return (
-            <li key={n.id} className={n.readAt === null ? 'm5-note m5-note--unread' : 'm5-note'}>
-              <div className="m5-note__main">
-                <strong>{text.title}</strong>
-                {text.detail !== null ? <span data-selectable>{text.detail}</span> : null}
-                <time className="m5-muted" dateTime={n.createdAt}>
-                  {formatInstant(n.createdAt, locale, { dateStyle: 'short', timeStyle: 'short' })}
-                </time>
-              </div>
-              {href !== null ? <a href={href}>{t('n.open')}</a> : null}
-              {n.readAt === null ? (
-                <button
-                  type="button"
-                  className="m5-link"
-                  onClick={() => void markRead({ ids: [n.id] })}
-                >
-                  {t('n.markOne')}
-                </button>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      {cursor !== null ? (
-        <button type="button" className="cl-btn cl-btn--ghost" onClick={() => void loadMore()}>
-          {t('n.loadMore')}
-        </button>
-      ) : null}
+      <Segment aria-label={t('n.title')} flush>
+        {alert !== null ? (
+          <p role="alert" className="m5-alert cl-segment__note">
+            {alert}
+          </p>
+        ) : null}
+        {status !== null ? (
+          <p role="status" className="m5-muted cl-segment__note">
+            {status}
+          </p>
+        ) : null}
 
-      <details className="m5-card cl-prefs" aria-label={t('n.prefs')}>
-        <summary className="cl-btn cl-btn--ghost">⚙ {t('n.prefs')}</summary>
-        <p className="m5-muted">{t('n.prefsHelp')}</p>
-        {prefs === null ? (
-          <LoadingState />
-        ) : (
-          NOTIFICATION_TYPES.map((category) => {
-            const current = prefs.find((p) => p.category === category);
+        {error !== null ? <ErrorState message={error} onRetry={() => void load()} /> : null}
+        {items === null && error === null ? <LoadingState /> : null}
+        {items !== null && items.length === 0 ? <EmptyState title={t('n.empty')} /> : null}
+        <ul className="cl-rows">
+          {(items ?? []).map((n) => {
+            const text = describe(n, t);
+            const href = notificationHref(n);
             return (
-              <label key={category} className="m5-check">
-                <input
-                  type="checkbox"
-                  checked={current?.enabled ?? true}
-                  onChange={(e) => void togglePref(category, e.target.checked)}
-                />
-                <span>{t(`n.cat.${category}` as NotificationTextKey)}</span>
-              </label>
+              <li key={n.id} className={n.readAt === null ? 'cl-row cl-row--unread' : 'cl-row'}>
+                <div className="m5-note__main">
+                  <strong>{text.title}</strong>
+                  {text.detail !== null ? <span data-selectable>{text.detail}</span> : null}
+                  <time className="m5-muted" dateTime={n.createdAt}>
+                    {formatInstant(n.createdAt, locale, { dateStyle: 'short', timeStyle: 'short' })}
+                  </time>
+                </div>
+                <div className="cl-row__tools">
+                  {href !== null ? <a href={href}>{t('n.open')}</a> : null}
+                  {n.readAt === null ? (
+                    <button
+                      type="button"
+                      className="m5-link"
+                      onClick={() => void markRead({ ids: [n.id] })}
+                    >
+                      {t('n.markOne')}
+                    </button>
+                  ) : null}
+                </div>
+              </li>
             );
-          })
-        )}
-      </details>
+          })}
+        </ul>
+        {cursor !== null ? (
+          <div className="cl-segment__foot">
+            <button type="button" className="cl-btn cl-btn--ghost" onClick={() => void loadMore()}>
+              {t('n.loadMore')}
+            </button>
+          </div>
+        ) : null}
+      </Segment>
 
-      {canAnnounce ? (
-        <p className="m5-muted">
-          <Link href="/">{shared('announce.fromHome')}</Link>
-        </p>
+      {settingsOpen ? (
+        <Dialog
+          title={t('n.prefs')}
+          closeLabel={shared('shell.close')}
+          onClose={() => setSettingsOpen(false)}
+          closeOnBackdrop
+        >
+          <p className="m5-muted">{t('n.prefsHelp')}</p>
+          {status !== null ? (
+            <p role="status" className="m5-muted">
+              {status}
+            </p>
+          ) : null}
+          {alert !== null ? (
+            <p role="alert" className="m5-alert">
+              {alert}
+            </p>
+          ) : null}
+          {prefs === null ? (
+            <LoadingState />
+          ) : (
+            NOTIFICATION_TYPES.map((category) => {
+              const current = prefs.find((p) => p.category === category);
+              return (
+                <label key={category} className="m5-check">
+                  <input
+                    type="checkbox"
+                    checked={current?.enabled ?? true}
+                    onChange={(e) => void togglePref(category, e.target.checked)}
+                  />
+                  <span>{t(`n.cat.${category}` as NotificationTextKey)}</span>
+                </label>
+              );
+            })
+          )}
+        </Dialog>
       ) : null}
     </div>
   );

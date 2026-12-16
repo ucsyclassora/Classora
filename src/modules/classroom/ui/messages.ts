@@ -12,6 +12,7 @@ const en = {
   'cr.status.active': 'Active',
   'cr.status.archived': 'Archived',
 
+  'cr.tab.overview': 'Overview',
   'cr.overview.title': 'Classroom',
   'cr.overview.settings': 'Classroom settings',
   'cr.overview.name': 'Classroom name',
@@ -111,6 +112,7 @@ const my: Record<ClassroomMessageKey, string> = {
   'cr.status.active': 'လက်ရှိ',
   'cr.status.archived': 'သိမ်းဆည်းပြီး',
 
+  'cr.tab.overview': 'အနှစ်ချုပ်',
   'cr.overview.title': 'စာသင်ခန်း',
   'cr.overview.settings': 'စာသင်ခန်း ဆက်တင်များ',
   'cr.overview.name': 'စာသင်ခန်း အမည်',

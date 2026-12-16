@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
+import { Segment } from '@/shared/ui';
 import styles from './classroom.module.css';
 
-export function PageSection(props: { title: string; children: ReactNode; id?: string }) {
-  const id = props.id ?? `s-${props.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+export function PageSection(props: { title: string; children: ReactNode }) {
   return (
-    <section className={styles.section} aria-labelledby={id}>
-      <h2 id={id}>{props.title}</h2>
+    <Segment title={props.title} level={2} aria-label={props.title}>
       {props.children}
-    </section>
+    </Segment>
   );
 }
 

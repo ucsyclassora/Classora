@@ -5,6 +5,7 @@ import type { ApiError, ClassoraApi } from '../../api-client';
 import type { AnnouncementRecord, Subject } from '../../contracts';
 import type { MessageKey } from '../../i18n';
 import { Dialog } from '../Dialog';
+import { LoadingState } from '../states';
 import { useLocale } from '../LocaleProvider';
 import {
   EMPTY_DRAFT,
@@ -125,7 +126,7 @@ export function AnnouncementComposer(props: {
     >
       {loading ? (
         failure === null ? (
-          <p role="status">{t('state.loading')}</p>
+          <LoadingState compact />
         ) : (
           <p role="alert" className="cl-error">
             {t(failure)}

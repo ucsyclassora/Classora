@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import type { AcademicYear, AppError, AuthContext, Locale, UserId } from '@/shared/contracts';
 import { CLASSROOM_TIMEZONE } from '@/shared/contracts';
-import { EmptyState, ErrorState, PermissionDenied } from '@/shared/ui';
+import { EmptyState, ErrorState, PermissionDenied, Segment } from '@/shared/ui';
 import { getIdentityRuntime } from '@/modules/identity';
 import type { FormAction } from '../action-result';
 import type { ClassroomRuntime } from '../runtime-types';
@@ -17,6 +17,16 @@ const ROUTES = {
   years: '/academic-years',
   classroom: '/classroom',
 } as const;
+
+/** Subjects and academic years are tabs of the Classroom page, not separate destinations. */
+export type ClassroomTab = 'overview' | 'subjects' | 'years';
+const TAB_HREF: Record<ClassroomTab, string> = {
+  overview: ROUTES.classroom,
+  subjects: `${ROUTES.classroom}?tab=subjects`,
+  years: `${ROUTES.classroom}?tab=years`,
+};
+export const parseClassroomTab = (value: string | undefined): ClassroomTab =>
+  value === 'subjects' || value === 'years' ? value : 'overview';
 
 /** Page guard: only APPROVED accounts reach classroom pages; others are sent where they belong. */
 async function requireApproved(rt: ClassroomRuntime, here: string): Promise<AuthContext> {
@@ -44,93 +54,116 @@ type Bound = (id: string, form: FormData) => ReturnType<FormAction>;
 
 // ------------------------------------------------------------------------------------------------ overview
 
-export async function ClassroomPage(props: { updateClassroom: FormAction }) {
+export async function ClassroomPage(props: {
+  updateClassroom: FormAction;
+  createYear: FormAction;
+  createSubject: Bound;
+  tab: ClassroomTab;
+}) {
   const { t, locale } = await getServerT();
   const rt = await getClassroomRuntime();
-  const ctx = await requireApproved(rt, ROUTES.classroom);
+  const here = TAB_HREF[props.tab];
+  const ctx = await requireApproved(rt, here);
   const [room, years] = await Promise.all([
     rt.service.getClassroom(ctx),
     rt.service.listYears(ctx),
   ]);
   if (!room.ok) return failed(t, room.error);
   const active = years.ok ? years.value.find((y) => y.status === 'active') : undefined;
+  const tabs: readonly { id: ClassroomTab; label: string }[] = [
+    { id: 'overview', label: t('cr.tab.overview') },
+    { id: 'subjects', label: t('cr.overview.subjects_link') },
+    { id: 'years', label: t('cr.overview.years_link') },
+  ];
   return (
-    <div className={s.page}>
-      <h1>{room.value.name}</h1>
-      {room.value.description ? <p>{room.value.description}</p> : null}
-      <PageSection title={t('cr.overview.active_year')}>
-        {active ? (
-          <p className={s.row}>
-            <strong>{active.label}</strong>
-            <Badge>{yearStatusLabel(t, active)}</Badge>
-            <span className={s.muted}>{dates(active, locale)}</span>
-          </p>
-        ) : (
-          <p className={s.muted}>{t('cr.overview.no_active_year')}</p>
-        )}
-        <div className={s.row}>
-          <a className={s.link} href={ROUTES.subjects}>
-            {t('cr.overview.subjects_link')}
+    <div className="cl-page">
+      <Segment tone="page" level={1} title={room.value.name}>
+        {room.value.description ? <p className={s.muted}>{room.value.description}</p> : undefined}
+      </Segment>
+      <nav className="cl-tabs" aria-label={t('cr.overview.title')}>
+        {tabs.map((tab) => (
+          <a
+            key={tab.id}
+            href={TAB_HREF[tab.id]}
+            className="cl-tabs__tab"
+            aria-current={tab.id === props.tab ? 'page' : undefined}
+          >
+            {tab.label}
           </a>
-          <a className={s.link} href={ROUTES.years}>
-            {t('cr.overview.years_link')}
-          </a>
-        </div>
-      </PageSection>
-      {ctx.permissions.has('classroom.manage') ? (
-        <PageSection title={t('cr.overview.settings')}>
-          <ActionForm
-            action={props.updateClassroom}
-            submitLabel={t('cr.save')}
-            fields={[
-              {
-                name: 'name',
-                label: t('cr.overview.name'),
-                type: 'text',
-                required: true,
-                maxLength: 120,
-                defaultValue: room.value.name,
-              },
-              {
-                name: 'description',
-                label: t('cr.overview.description'),
-                type: 'textarea',
-                maxLength: 2000,
-                defaultValue: room.value.description ?? '',
-              },
-              {
-                name: 'defaultTimezone',
-                label: t('cr.overview.timezone'),
-                type: 'text',
-                required: true,
-                maxLength: 64,
-                defaultValue: room.value.defaultTimezone,
-                hint: CLASSROOM_TIMEZONE,
-              },
-              {
-                name: 'defaultLocale',
-                label: t('cr.overview.locale'),
-                type: 'select',
-                defaultValue: room.value.defaultLocale,
-                options: [
-                  { value: 'en', label: t('locale.en') },
-                  { value: 'my', label: t('locale.my') },
-                ],
-              },
-            ]}
-          />
-        </PageSection>
+        ))}
+      </nav>
+      {props.tab === 'overview' ? (
+        <>
+          <PageSection title={t('cr.overview.active_year')}>
+            {active ? (
+              <p className={s.row}>
+                <strong>{active.label}</strong>
+                <Badge>{yearStatusLabel(t, active)}</Badge>
+                <span className={s.muted}>{dates(active, locale)}</span>
+              </p>
+            ) : (
+              <p className={s.muted}>{t('cr.overview.no_active_year')}</p>
+            )}
+          </PageSection>
+          {ctx.permissions.has('classroom.manage') ? (
+            <PageSection title={t('cr.overview.settings')}>
+              <ActionForm
+                action={props.updateClassroom}
+                submitLabel={t('cr.save')}
+                fields={[
+                  {
+                    name: 'name',
+                    label: t('cr.overview.name'),
+                    type: 'text',
+                    required: true,
+                    maxLength: 120,
+                    defaultValue: room.value.name,
+                  },
+                  {
+                    name: 'description',
+                    label: t('cr.overview.description'),
+                    type: 'textarea',
+                    maxLength: 2000,
+                    defaultValue: room.value.description ?? '',
+                  },
+                  {
+                    name: 'defaultTimezone',
+                    label: t('cr.overview.timezone'),
+                    type: 'text',
+                    required: true,
+                    maxLength: 64,
+                    defaultValue: room.value.defaultTimezone,
+                    hint: CLASSROOM_TIMEZONE,
+                  },
+                  {
+                    name: 'defaultLocale',
+                    label: t('cr.overview.locale'),
+                    type: 'select',
+                    defaultValue: room.value.defaultLocale,
+                    options: [
+                      { value: 'en', label: t('locale.en') },
+                      { value: 'my', label: t('locale.my') },
+                    ],
+                  },
+                ]}
+              />
+            </PageSection>
+          ) : null}
+        </>
       ) : null}
+      {props.tab === 'subjects' ? (
+        <SubjectsTab rt={rt} ctx={ctx} years={years} createSubject={props.createSubject} />
+      ) : null}
+      {props.tab === 'years' ? <YearsTab rt={rt} ctx={ctx} createYear={props.createYear} /> : null}
     </div>
   );
 }
 
 // ------------------------------------------------------------------------------------------------ academic years
 
-export async function AcademicYearsPage(props: { createYear: FormAction }) {
+async function YearsTab(props: { rt: ClassroomRuntime; ctx: AuthContext; createYear: FormAction }) {
   const { t, locale } = await getServerT();
-  const rt = await getClassroomRuntime();
-  const ctx = await requireApproved(rt, ROUTES.years);
+  const { rt, ctx } = props;
   const [all, mine] = await Promise.all([rt.service.listYears(ctx), rt.service.listMyYears(ctx)]);
   const item = (y: AcademicYear) => (
     <li key={y.id} className={s.item}>
@@ -145,8 +178,7 @@ export async function AcademicYearsPage(props: { createYear: FormAction }) {
     </li>
   );
   return (
-    <div className={s.page}>
-      <h1>{t('cr.years.title')}</h1>
+    <>
       <PageSection title={t('cr.years.mine')}>
         {!mine.ok ? (
           failed(t, mine.error)
@@ -179,7 +211,7 @@ export async function AcademicYearsPage(props: { createYear: FormAction }) {
           />
         </PageSection>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -220,20 +252,22 @@ export async function AcademicYearDetailPage(props: {
   }
 
   return (
-    <div className={s.page}>
-      <a className={`${s.link} cl-back`} href={ROUTES.years}>
-        {t('cr.back')}
-      </a>
-      <h1>{y.label}</h1>
-      <p className={s.row}>
-        <Badge>{yearStatusLabel(t, y)}</Badge>
-        <span className={s.muted}>{dates(y, locale)}</span>
-      </p>
-      <p>
-        <a className={s.link} href={ROUTES.subjects}>
-          {t('cr.overview.subjects_link')}
-        </a>
-      </p>
+    <div className="cl-page">
+      <Segment
+        tone="page"
+        level={1}
+        title={y.label}
+        tools={
+          <a className={`${s.link} cl-back`} href={TAB_HREF.years}>
+            {t('cr.back')}
+          </a>
+        }
+      >
+        <p className={s.row}>
+          <Badge>{yearStatusLabel(t, y)}</Badge>
+          <span className={s.muted}>{dates(y, locale)}</span>
+        </p>
+      </Segment>
 
       {canYears ? (
         <PageSection title={t('cr.edit')}>
@@ -346,49 +380,54 @@ export async function AcademicYearDetailPage(props: {
 
 // ------------------------------------------------------------------------------------------------ subjects
 
-export async function SubjectsPage(props: { createSubject: Bound }) {
+async function SubjectsTab(props: {
+  rt: ClassroomRuntime;
+  ctx: AuthContext;
+  years: Awaited<ReturnType<ClassroomRuntime['service']['listYears']>>;
+  createSubject: Bound;
+}) {
   const { t } = await getServerT();
-  const rt = await getClassroomRuntime();
-  const ctx = await requireApproved(rt, ROUTES.subjects);
-  const years = await rt.service.listYears(ctx);
+  const { rt, ctx, years } = props;
   if (!years.ok) return failed(t, years.error);
   const active = years.value.find((y) => y.status === 'active');
   if (!active) return <EmptyState title={t('cr.overview.no_active_year')} />;
   const subjects = await rt.service.listSubjects(ctx, active.id);
   const canManage = ctx.permissions.has('subjects.manage');
   return (
-    <div className={s.page}>
-      <h1>{t('cr.subjects.title')}</h1>
-      <p className={s.muted}>{active.label}</p>
-      {!subjects.ok ? (
-        subjects.error.code === 'NOT_FOUND' ? (
-          <PermissionDenied />
+    <>
+      <PageSection title={`${t('cr.subjects.title')} · ${active.label}`}>
+        {!subjects.ok ? (
+          subjects.error.code === 'NOT_FOUND' ? (
+            <PermissionDenied />
+          ) : (
+            failed(t, subjects.error)
+          )
+        ) : subjects.value.length === 0 ? (
+          <EmptyState title={t('cr.subjects.empty')} />
         ) : (
-          failed(t, subjects.error)
-        )
-      ) : subjects.value.length === 0 ? (
-        <EmptyState title={t('cr.subjects.empty')} />
-      ) : (
-        <ul className={s.list}>
-          {subjects.value.map((sub) => (
-            <li key={sub.id} className={s.item}>
-              <div className={s.itemHead}>
-                <strong>
-                  {sub.name}
-                  {sub.code ? ` (${sub.code})` : ''}
-                </strong>
-                <Badge>{sub.isActive ? t('cr.subjects.active') : t('cr.subjects.inactive')}</Badge>
-              </div>
-              {sub.description ? <span className={s.muted}>{sub.description}</span> : null}
-              {canManage || ctx.permissions.has('enrollments.manage') ? (
-                <a className={s.link} href={`${ROUTES.subjects}/${sub.id}`}>
-                  {t('cr.subjects.manage')}
-                </a>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
+          <ul className={s.list}>
+            {subjects.value.map((sub) => (
+              <li key={sub.id} className={s.item}>
+                <div className={s.itemHead}>
+                  <strong>
+                    {sub.name}
+                    {sub.code ? ` (${sub.code})` : ''}
+                  </strong>
+                  <Badge>
+                    {sub.isActive ? t('cr.subjects.active') : t('cr.subjects.inactive')}
+                  </Badge>
+                </div>
+                {sub.description ? <span className={s.muted}>{sub.description}</span> : null}
+                {canManage || ctx.permissions.has('enrollments.manage') ? (
+                  <a className={s.link} href={`${ROUTES.subjects}/${sub.id}`}>
+                    {t('cr.subjects.manage')}
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </PageSection>
       {canManage ? (
         <PageSection title={t('cr.subjects.create')}>
           <ActionForm
@@ -414,7 +453,7 @@ export async function SubjectsPage(props: { createSubject: Bound }) {
           />
         </PageSection>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -445,11 +484,17 @@ export async function SubjectDetailPage(props: {
   const members = roster?.ok ? roster.value.filter((m) => m.endedAt === null) : [];
 
   return (
-    <div className={s.page}>
-      <a className={`${s.link} cl-back`} href={ROUTES.subjects}>
-        {t('cr.back')}
-      </a>
-      <h1>{subject.name}</h1>
+    <div className="cl-page">
+      <Segment
+        tone="page"
+        level={1}
+        title={subject.name}
+        tools={
+          <a className={`${s.link} cl-back`} href={TAB_HREF.subjects}>
+            {t('cr.back')}
+          </a>
+        }
+      />
       {canSubjects ? (
         <PageSection title={t('cr.edit')}>
           <ActionForm

@@ -1,12 +1,30 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 'use client';
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import type { ClassoraApi } from '../../api-client';
 import { NOTEPAD_MAX_CHARS } from '../../contracts';
 import type { MessageKey } from '../../i18n';
 import { Dialog } from '../Dialog';
-import { MinusIcon, NotepadIcon, PlusIcon } from '../icons';
+import {
+  CheckSquareIcon,
+  ClockIcon,
+  CollapseIcon,
+  CopyIcon,
+  ExpandIcon,
+  FolderIcon,
+  ListIcon,
+  NotepadIcon,
+  PlusIcon,
+  TrashIcon,
+} from '../icons';
 import { useLocale } from '../LocaleProvider';
+import { LoadingState } from '../states';
 import { sessionBuffer } from './buffer';
 import {
   createNotepadController,
@@ -15,7 +33,9 @@ import {
   type SaveState,
 } from './controller';
 
-const POSITION_KEY = 'classora-notepad-position';
+const FAB_KEY = 'classora-notepad-fab';
+const FAB_SIZE = 56;
+const MINI_WIDTH = 340;
 type Point = { x: number; y: number };
 
 // Folders live inside the single saved text, so the server needs no change.
@@ -39,11 +59,9 @@ const STATE_KEYS: Readonly<Record<SaveState, MessageKey>> = {
   conflict: 'notepad.conflictTitle',
 };
 
-const readPosition = (): Point | null => {
+const readFab = (): Point | null => {
   try {
-    const p = JSON.parse(
-      window.localStorage.getItem(POSITION_KEY) ?? 'null',
-    ) as Partial<Point> | null;
+    const p = JSON.parse(window.localStorage.getItem(FAB_KEY) ?? 'null') as Partial<Point> | null;
     return p !== null && typeof p.x === 'number' && typeof p.y === 'number'
       ? { x: p.x, y: p.y }
       : null;
@@ -51,11 +69,36 @@ const readPosition = (): Point | null => {
     return null;
   }
 };
-const clamp = (p: Point): Point => ({
-  x: Math.min(Math.max(p.x, 0), Math.max(window.innerWidth - 320, 0)),
-  y: Math.min(Math.max(p.y, 0), Math.max(window.innerHeight - 120, 0)),
+const clampFab = (p: Point): Point => ({
+  x: Math.min(Math.max(p.x, 8), Math.max(window.innerWidth - FAB_SIZE - 8, 8)),
+  y: Math.min(Math.max(p.y, 8), Math.max(window.innerHeight - FAB_SIZE - 8, 8)),
 });
-const isDesktop = (): boolean => window.matchMedia('(min-width: 1024px)').matches;
+
+/** The mini view opens right next to the button: above it when there is room, below it otherwise. */
+function anchorFor(rect: DOMRect): CSSProperties {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const width = Math.min(MINI_WIDTH, vw - 16);
+  const preferred = rect.left + rect.width / 2 > vw / 2 ? rect.right - width : rect.left;
+  const left = Math.min(Math.max(preferred, 8), Math.max(vw - width - 8, 8));
+  const above = rect.top - 18;
+  const below = vh - rect.bottom - 18;
+  return above >= below
+    ? {
+        left,
+        top: 'auto',
+        right: 'auto',
+        bottom: vh - rect.top + 10,
+        maxHeight: Math.max(240, Math.min(above, 520)),
+      }
+    : {
+        left,
+        top: rect.bottom + 10,
+        right: 'auto',
+        bottom: 'auto',
+        maxHeight: Math.max(240, Math.min(below, 520)),
+      };
+}
 
 /** Mounted once by the authenticated layout; keeps autosaving while the panel is closed. */
 export function FloatingNotepad(props: {
@@ -70,12 +113,12 @@ export function FloatingNotepad(props: {
   const [active, setActive] = useState(0);
   const [draft, setDraft] = useState<string | null>(null);
   const [fab, setFab] = useState<Point | null>(null);
+  const fabButton = useRef<HTMLButtonElement>(null);
   const dragged = useRef(false);
   const controller = useRef<NotepadController | null>(null);
   const [snapshot, setSnapshot] = useState<NotepadSnapshot | null>(null);
   const [open, setOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [position, setPosition] = useState<Point | null>(null);
+  const [anchor, setAnchor] = useState<CSSProperties | undefined>(undefined);
 
   useEffect(() => {
     const buffer = sessionBuffer(userId);
@@ -98,53 +141,47 @@ export function FloatingNotepad(props: {
     };
   }, [api, userId, delayMs]);
 
+  // restore where the button was left, and keep it on screen when the window changes size
+  useEffect(() => {
+    const saved = readFab();
+    if (saved !== null) setFab(clampFab(saved));
+    const resize = (): void => {
+      setFab((p) => (p === null ? p : clampFab(p)));
+      const rect = fabButton.current?.getBoundingClientRect();
+      if (rect !== undefined) setAnchor(anchorFor(rect));
+    };
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
   const show = (): void => {
-    const saved = readPosition();
-    setPosition(saved !== null && isDesktop() ? clamp(saved) : null);
+    const rect = fabButton.current?.getBoundingClientRect();
+    setAnchor(rect === undefined ? undefined : anchorFor(rect));
+    setWide(false);
     setOpen(true);
     void controller.current?.load();
-  };
-
-  const drag = (event: ReactPointerEvent<HTMLElement>): void => {
-    if ((event.target as HTMLElement).closest('button') !== null) return;
-    const dialog = event.currentTarget.closest('dialog');
-    if (dialog === null) return;
-    const rect = dialog.getBoundingClientRect();
-    const offset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    let latest: Point | null = null;
-    const move = (e: PointerEvent): void => {
-      latest = clamp({ x: e.clientX - offset.x, y: e.clientY - offset.y });
-      setPosition(latest);
-    };
-    const up = (): void => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      if (latest === null) return;
-      try {
-        window.localStorage.setItem(POSITION_KEY, JSON.stringify(latest));
-      } catch {
-        /* preference only */
-      }
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
   };
 
   const dragFab = (event: ReactPointerEvent<HTMLButtonElement>): void => {
     const start = { x: event.clientX, y: event.clientY };
     dragged.current = false;
+    let latest: Point | null = null;
     const move = (e: PointerEvent): void => {
       if (!dragged.current && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
       dragged.current = true;
-      setFab({
-        x: Math.min(Math.max(e.clientX - 28, 8), window.innerWidth - 64),
-        y: Math.min(Math.max(e.clientY - 28, 8), window.innerHeight - 64),
-      });
+      latest = clampFab({ x: e.clientX - FAB_SIZE / 2, y: e.clientY - FAB_SIZE / 2 });
+      setFab(latest);
     };
     const up = (): void => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
+      if (latest === null) return;
+      try {
+        window.localStorage.setItem(FAB_KEY, JSON.stringify(latest));
+      } catch {
+        /* preference only */
+      }
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -178,6 +215,7 @@ export function FloatingNotepad(props: {
   return (
     <>
       <button
+        ref={fabButton}
         type="button"
         className="cl-fab"
         aria-label={t('notepad.open')}
@@ -195,45 +233,30 @@ export function FloatingNotepad(props: {
       </button>
       {open && snap !== null ? (
         <Dialog
-          variant="sheet"
-          className={wide ? 'cl-notepad cl-notepad--wide' : 'cl-notepad'}
+          variant={wide ? 'panel' : 'mini'}
+          className="cl-notepad"
           title={t('notepad.title')}
           closeLabel={t('shell.close')}
           onClose={() => setOpen(false)}
-          onHeaderPointerDown={drag}
-          style={
-            position === null || wide
-              ? undefined
-              : { left: position.x, top: position.y, right: 'auto', bottom: 'auto' }
-          }
+          closeOnBackdrop
+          style={wide ? undefined : anchor}
           actions={
-            <>
-              <button
-                type="button"
-                className="cl-iconbtn"
-                aria-label={L('Panel view', 'ဘောင်ကြီးကြည့်ရန်')}
-                aria-pressed={wide}
-                onClick={() => setWide(!wide)}
-              >
-                ⤢
-              </button>
-              <button
-                type="button"
-                className="cl-iconbtn"
-                aria-label={t(collapsed ? 'notepad.expand' : 'notepad.minimize')}
-                aria-expanded={!collapsed}
-                onClick={() => setCollapsed(!collapsed)}
-              >
-                {collapsed ? <PlusIcon /> : <MinusIcon />}
-              </button>
-            </>
+            <button
+              type="button"
+              className="cl-iconbtn"
+              aria-label={wide ? L('Back to mini view', 'အသေးပြန်ကြည့်ရန်') : L('Expand', 'ချဲ့ကြည့်ရန်')}
+              aria-pressed={wide}
+              onClick={() => setWide(!wide)}
+            >
+              {wide ? <CollapseIcon size={20} /> : <ExpandIcon size={20} />}
+            </button>
           }
         >
-          <div hidden={collapsed} className="cl-notepad__content">
+          <div className="cl-notepad__content">
             <p className="cl-muted">{t('notepad.private')}</p>
             {!snap.ready ? (
               snap.loadError === null ? (
-                <p role="status">{t('state.loading')}</p>
+                <LoadingState compact />
               ) : (
                 <div role="alert">
                   <p className="cl-error">{t(snap.loadError)}</p>
@@ -256,12 +279,14 @@ export function FloatingNotepad(props: {
                       aria-pressed={i === index}
                       onClick={() => setActive(i)}
                     >
-                      📁 {i === 0 ? L('General', 'အထွေထွေ') : f.name}
+                      <FolderIcon size={16} />
+                      <span>{i === 0 ? L('General', 'အထွေထွေ') : f.name}</span>
                     </button>
                   ))}
                   {draft === null ? (
                     <button type="button" onClick={() => setDraft('')}>
-                      ＋ {L('Folder', 'ဖိုဒါ')}
+                      <PlusIcon size={16} />
+                      <span>{L('Folder', 'ဖိုဒါ')}</span>
                     </button>
                   ) : (
                     <input
@@ -276,24 +301,29 @@ export function FloatingNotepad(props: {
                   )}
                 </div>
                 <div className="cl-folders">
-                  <button type="button" onClick={() => write(`${body}\n☐ `)}>
-                    ☐ {L('Task', 'လုပ်ရန်')}
+                  <button type="button" onClick={() => write(`${body}\n[ ] `)}>
+                    <CheckSquareIcon size={16} />
+                    <span>{L('Task', 'လုပ်ရန်')}</span>
                   </button>
-                  <button type="button" onClick={() => write(`${body}\n• `)}>
-                    • {L('List', 'စာရင်း')}
+                  <button type="button" onClick={() => write(`${body}\n- `)}>
+                    <ListIcon size={16} />
+                    <span>{L('List', 'စာရင်း')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => write(`${body}\n${new Date().toLocaleString()}\n`)}
                   >
-                    🕒 {L('Time', 'အချိန်')}
+                    <ClockIcon size={16} />
+                    <span>{L('Time', 'အချိန်')}</span>
                   </button>
                   <button type="button" onClick={() => void navigator.clipboard?.writeText(body)}>
-                    ⧉ {L('Copy', 'ကူးရန်')}
+                    <CopyIcon size={16} />
+                    <span>{L('Copy', 'ကူးရန်')}</span>
                   </button>
                   {index > 0 ? (
                     <button type="button" onClick={removeFolder}>
-                      🗑 {L('Remove folder', 'ဖိုဒါဖျက်ရန်')}
+                      <TrashIcon size={16} />
+                      <span>{L('Remove folder', 'ဖိုဒါဖျက်ရန်')}</span>
                     </button>
                   ) : null}
                 </div>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { classoraApi } from '@/shared/api-client';
 import type { AttachmentTargetType, AttachmentView } from '@/shared/contracts';
 import { createTranslator, type MessageKey } from '@/shared/i18n';
-import { useLocale } from '@/shared/ui';
+import { LoadingState, useLocale } from '@/shared/ui';
 import { AttachmentRow } from './AttachmentRow';
 import type { AttachmentGateway } from './types';
 
@@ -57,9 +57,7 @@ export function BoundRows(props: { state: ReturnType<typeof useAttachments>; edi
   return (
     <>
       {load.s === 'loading' ? (
-        <p role="status" className="cl-muted">
-          {t('state.loading')}
-        </p>
+        <LoadingState compact />
       ) : null}
       {load.s === 'error' ? (
         <div role="alert">
