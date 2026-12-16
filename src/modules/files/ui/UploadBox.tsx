@@ -202,29 +202,20 @@ export function UploadBox(props: UploadBoxProps) {
         }}
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
+        aria-disabled={!ready}
+        onClick={(e) => {
+          if (ready && !(e.target as Element).closest('button, input')) input.current?.click();
+        }}
       >
-        {options.s === 'ready' && sharing === null ? (
-          <a className="cl-drop__hit" href="/drive">
-            <UploadIcon />
-            <strong>{t('upload.connectCta')}</strong>
-          </a>
-        ) : (
-          <button
-            type="button"
-            className="cl-drop__hit"
-            disabled={options.s !== 'ready'}
-            onClick={(e) => {
-              if (ready) input.current?.click();
-              else e.currentTarget.closest('.cl-stack')?.querySelector('select')?.focus();
-            }}
-          >
-            <UploadIcon />
-            <strong>{needsSubject ? t('upload.chooseSubject') : t('upload.choose')}</strong>
-            <small>
-              {t('upload.limits', { size: formatBytes(DEFAULT_UPLOAD_POLICY.maxFileBytes) })}
-            </small>
-          </button>
-        )}
+        <UploadIcon />
+        <button
+          type="button"
+          className="cl-btn"
+          disabled={!ready}
+          onClick={() => input.current?.click()}
+        >
+          {t('upload.choose')}
+        </button>
         <input
           ref={input}
           type="file"
@@ -236,6 +227,17 @@ export function UploadBox(props: UploadBoxProps) {
             e.target.value = '';
           }}
         />
+        <span>{t('upload.drop')}</span>
+        {options.s === 'ready' && !ready ? (
+          <strong className="cl-error">
+            {needsSubject
+              ? t('upload.chooseSubject')
+              : t(REASONS[visible.find((o) => !o.enabled)?.disabledReason ?? 'NOT_ALLOWED'])}
+          </strong>
+        ) : null}
+        <small>
+          {t('upload.limits', { size: formatBytes(DEFAULT_UPLOAD_POLICY.maxFileBytes) })}
+        </small>
       </div>
       {uploads.items.length > 0 ? (
         <ul className={styles.list} aria-label={t('upload.title')}>

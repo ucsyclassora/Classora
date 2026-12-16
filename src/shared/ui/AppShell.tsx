@@ -191,6 +191,9 @@ function UserMenu(props: { viewer: Viewer; logoutForm?: ReactNode }) {
         <Link href="/accounts/me" className="cl-menulink" onClick={() => setOpen(false)}>
           {t('nav.account')}
         </Link>
+        <Link href="/about" className="cl-menulink" onClick={() => setOpen(false)}>
+          {t('nav.about')}
+        </Link>
         <div className="cl-usermenu__prefs">
           <Preferences />
         </div>
@@ -253,10 +256,6 @@ export function AppShell(props: {
       </header>
       <nav className="cl-sidenav" aria-label={t('nav.primary')}>
         <GroupedNav entries={entries} current={current} />
-        <NavLinks
-          entries={[{ href: '/about', labelKey: 'nav.about', icon: 'info', group: 'main' }]}
-          current={props.currentPath}
-        />
       </nav>
       <main id="main-content" className="cl-main" tabIndex={-1}>
         {props.children}

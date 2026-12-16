@@ -129,6 +129,7 @@ export function NotificationsScreen(props: {
   const { locale, t: shared } = useLocale();
   const canAnnounce = viewer.permissions.includes('announcements.manage');
 
+  const [showPrefs, setShowPrefs] = useState(false);
   const [items, setItems] = useState<Notification[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -218,27 +219,6 @@ export function NotificationsScreen(props: {
           {t('n.markAll')}
         </button>
       </div>
-      <details className="m5-card cl-prefs" aria-label={t('n.prefs')}>
-        <summary className="cl-btn cl-btn--ghost">⚙ {t('n.prefs')}</summary>
-        <p className="m5-muted">{t('n.prefsHelp')}</p>
-        {prefs === null ? (
-          <LoadingState />
-        ) : (
-          NOTIFICATION_TYPES.map((category) => {
-            const current = prefs.find((p) => p.category === category);
-            return (
-              <label key={category} className="m5-check">
-                <input
-                  type="checkbox"
-                  checked={current?.enabled ?? true}
-                  onChange={(e) => void togglePref(category, e.target.checked)}
-                />
-                <span>{t(`n.cat.${category}` as NotificationTextKey)}</span>
-              </label>
-            );
-          })
-        )}
-      </details>
       {alert !== null ? (
         <p role="alert" className="m5-alert">
           {alert}
@@ -286,6 +266,35 @@ export function NotificationsScreen(props: {
         </button>
       ) : null}
 
+      <button
+        type="button"
+        className="cl-btn cl-btn--ghost cl-settingsbtn"
+        aria-expanded={showPrefs}
+        onClick={() => setShowPrefs((v) => !v)}
+      >
+        ⚙ {t('n.prefs')}
+      </button>
+      <section className="m5-card" aria-label={t('n.prefs')} hidden={!showPrefs}>
+        <h3 className="m5-h2">{t('n.prefs')}</h3>
+        <p className="m5-muted">{t('n.prefsHelp')}</p>
+        {prefs === null ? (
+          <LoadingState />
+        ) : (
+          NOTIFICATION_TYPES.map((category) => {
+            const current = prefs.find((p) => p.category === category);
+            return (
+              <label key={category} className="m5-check">
+                <input
+                  type="checkbox"
+                  checked={current?.enabled ?? true}
+                  onChange={(e) => void togglePref(category, e.target.checked)}
+                />
+                <span>{t(`n.cat.${category}` as NotificationTextKey)}</span>
+              </label>
+            );
+          })
+        )}
+      </section>
 
       {canAnnounce ? (
         <p className="m5-muted">

@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { permissionLabel } from './permissionLabels';
 import {
   ACCOUNT_STATUSES,
   type AccountStatus,
@@ -10,14 +11,12 @@ import {
 } from '@/shared/contracts';
 import { formatInstant } from '@/shared/i18n';
 import {
-  AboutLink,
   BrandLogo,
   ClearNotepadOnSubmit,
   EmptyState,
   ErrorState,
   PermissionDenied,
 } from '@/shared/ui';
-import { permissionLabel } from './permissionLabels';
 import type { FormAction } from '../action-result';
 import { evaluateRoleChange, evaluateStatusChange } from '../domain/account-rules';
 import { ROUTES } from '../domain/routes';
@@ -321,7 +320,6 @@ export async function AccountStatusPage(props: { updateProfile: FormAction; logo
         <ClearNotepadOnSubmit>
           <ActionForm action={props.logout} submitLabel={t('me.logout')} fields={[]} />
         </ClearNotepadOnSubmit>
-        <AboutLink />
       </section>
     </main>
   );
@@ -339,7 +337,7 @@ export async function MyAccountPage(props: {
   if (!me.ok) return <ErrorState message={t(errorMessageKey(me.error))} />;
   const { profile, permissions } = me.value;
   return (
-    <div className={`${s.page} cl-profile`}>
+    <div className={s.page}>
       <h1>{t('me.title')}</h1>
       <PageSection title={t('me.display_name')}>
         <p className={s.row}>
@@ -360,9 +358,11 @@ export async function MyAccountPage(props: {
         {permissions.length === 0 ? (
           <p className={s.muted}>{t('me.permissions_none')}</p>
         ) : (
-          <ul className="cl-perms" aria-label={t('me.permissions')}>
+          <ul className={s.row} aria-label={t('me.permissions')}>
             {permissions.map((p) => (
-              <li key={p}>{permissionLabel(p, locale)}</li>
+              <li key={p} style={{ listStyle: 'none' }}>
+                <Badge>{permissionLabel(p, locale)}</Badge>
+              </li>
             ))}
           </ul>
         )}
@@ -427,7 +427,7 @@ export async function AdminAccountsPage(props: { searchParams: Search }) {
   };
 
   return (
-    <div className={`${s.page} cl-profile`}>
+    <div className={s.page}>
       <h1>{t('admin.accounts.title')}</h1>
       <form method="get" className={s.filters} role="search">
         <div className={s.field}>
@@ -542,7 +542,7 @@ export async function AdminAccountDetailPage(props: {
       : null;
 
   return (
-    <div className={`${s.page} cl-profile`}>
+    <div className={s.page}>
       <a className={`${s.link} cl-back`} href={ROUTES.adminAccounts}>
         {t('admin.account.back')}
       </a>
@@ -615,7 +615,7 @@ export async function AdminAccountDetailPage(props: {
               {perms.value.permissions.map((p) => (
                 <li key={p.key} className={s.item}>
                   <div className={s.itemHead}>
-                    <strong>{p.key}</strong>
+                    <strong>{permissionLabel(p.key, locale)}</strong>
                     <Badge>
                       {p.granted ? t('admin.account.granted') : t('admin.account.not_granted')}
                     </Badge>
@@ -658,7 +658,7 @@ export async function OwnershipPage(props: { transfer: FormAction }) {
     limit: 100,
   });
   return (
-    <div className={`${s.page} cl-profile`}>
+    <div className={s.page}>
       <h1>{t('ownership.title')}</h1>
       <p className={s.muted}>{t('ownership.warning')}</p>
       {!candidates.ok ? (
