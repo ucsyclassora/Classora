@@ -676,7 +676,7 @@ export function SubmissionReview(props: {
             {(id) => (
               <input
                 id={id}
-                className={`${styles.input} cl-back`}
+                className={`${styles.input}`}
                 inputMode="decimal"
                 value={score}
                 onChange={(e) => setScore(e.target.value)}

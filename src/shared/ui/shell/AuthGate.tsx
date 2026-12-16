@@ -22,12 +22,16 @@ type Gate =
 const UNREAD_POLL_MS = 60_000;
 const redirect = (url: string): void => window.location.replace(url);
 
+let lastViewer: Viewer | null = null; // survives leaving and re-entering the signed-in area
+
 export function Splash() {
   const { t } = useLocale();
   return (
     <div className="cl-splash" role="status">
-      <BrandLogo variant="splash" />
-      <i className="cl-liquid" aria-hidden="true" />
+      <div className="cl-orb">
+        <i aria-hidden="true" />
+        <BrandLogo variant="splash" />
+      </div>
       <span>{t('state.loading')}</span>
     </div>
   );
@@ -47,7 +51,9 @@ export function AuthGate(props: {
   const go = props.navigate ?? redirect;
   const path = usePathname();
   const { t } = useLocale();
-  const [gate, setGate] = useState<Gate>({ s: 'loading' });
+  const [gate, setGate] = useState<Gate>(() =>
+    lastViewer && !props.api ? { s: 'ready', viewer: lastViewer } : { s: 'loading' },
+  );
   const [unread, setUnread] = useState(0);
 
   const load = useCallback(
@@ -59,6 +65,7 @@ export function AuthGate(props: {
       } catch {
         /* storage blocked */
       }
+      lastViewer = null;
       if (me.ok) {
         if (me.data.accountStatus === 'disabled') setGate({ s: 'disabled' });
         else if (me.data.accountStatus !== 'approved') {
@@ -73,6 +80,7 @@ export function AuthGate(props: {
           };
           clearNotepadBuffers(viewer.userId); // drop anything another account left in this tab
           setGate({ s: 'ready', viewer });
+          if (!props.api) lastViewer = viewer;
           try {
             window.sessionStorage.setItem('cl-viewer', JSON.stringify(viewer));
           } catch {
@@ -98,9 +106,9 @@ export function AuthGate(props: {
 
   useEffect(() => {
     // Show the last known screen at once after a full reload, then re-check with the server.
-    let cached: Viewer | null = null;
+    let cached: Viewer | null = props.api ? null : lastViewer;
     try {
-      cached = JSON.parse(window.sessionStorage.getItem('cl-viewer') ?? 'null') as Viewer | null;
+      cached ??= JSON.parse(window.sessionStorage.getItem('cl-viewer') ?? 'null') as Viewer | null;
     } catch {
       /* no cache */
     }

@@ -355,7 +355,7 @@ export function GradePanel(props: { grades: readonly StudentGradeViewModel[] }) 
               </span>
             </div>
             {g.isStale ? (
-              <p className={`${styles.alertError} cl-back`} role="status">
+              <p className={`${styles.alertError}`} role="status">
                 {t('learning.grade.stale')}
               </p>
             ) : null}

@@ -151,7 +151,7 @@ export function FilesPage(props: FilesPageProps) {
           <PermissionDenied message={t('err.auth.forbidden')} />
         ) : (
           <>
-            <nav aria-label={t('files.folders')}>
+            <nav aria-label={t('files.folders')} hidden={path.length < 2}>
               <ol className={styles.crumbs}>
                 {path.map((c, i) => (
                   <li key={c.id ?? 'root'}>

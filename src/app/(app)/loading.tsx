@@ -1,5 +1,9 @@
-import { LoadingState } from '@/shared/ui';
-
 export default function Loading() {
-  return <LoadingState />;
+  return (
+    <div className="cl-skel" role="status" aria-label="Loading">
+      <i />
+      <i />
+      <i />
+    </div>
+  );
 }

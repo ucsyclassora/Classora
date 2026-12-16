@@ -192,7 +192,7 @@ function RunDetail(props: {
       ) : null}
 
       <ol className={styles.steps} aria-label={t('archive.title')}>
-        <li className={`${styles.step} cl-back`}>
+        <li className={`${styles.step}`}>
           <strong>{t('archive.step.backup')}</strong>
           {backup === null ? (
             <Result t={t} state="pending" />
@@ -254,7 +254,7 @@ function RunDetail(props: {
         </li>
       </ol>
 
-      <div className={`${styles.row} cl-back`}>
+      <div className={`${styles.row}`}>
         {run.state === 'frozen' || run.state === 'failed'
           ? btn('backup', t('archive.action.backup'), () => api.backup(run.id, crypto.randomUUID()))
           : null}

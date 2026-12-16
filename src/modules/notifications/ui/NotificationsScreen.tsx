@@ -218,6 +218,27 @@ export function NotificationsScreen(props: {
           {t('n.markAll')}
         </button>
       </div>
+      <details className="m5-card cl-prefs" aria-label={t('n.prefs')}>
+        <summary className="cl-btn cl-btn--ghost">⚙ {t('n.prefs')}</summary>
+        <p className="m5-muted">{t('n.prefsHelp')}</p>
+        {prefs === null ? (
+          <LoadingState />
+        ) : (
+          NOTIFICATION_TYPES.map((category) => {
+            const current = prefs.find((p) => p.category === category);
+            return (
+              <label key={category} className="m5-check">
+                <input
+                  type="checkbox"
+                  checked={current?.enabled ?? true}
+                  onChange={(e) => void togglePref(category, e.target.checked)}
+                />
+                <span>{t(`n.cat.${category}` as NotificationTextKey)}</span>
+              </label>
+            );
+          })
+        )}
+      </details>
       {alert !== null ? (
         <p role="alert" className="m5-alert">
           {alert}
@@ -265,27 +286,6 @@ export function NotificationsScreen(props: {
         </button>
       ) : null}
 
-      <details className="m5-card cl-prefs" aria-label={t('n.prefs')}>
-        <summary className="cl-btn cl-btn--ghost">⚙ {t('n.prefs')}</summary>
-        <p className="m5-muted">{t('n.prefsHelp')}</p>
-        {prefs === null ? (
-          <LoadingState />
-        ) : (
-          NOTIFICATION_TYPES.map((category) => {
-            const current = prefs.find((p) => p.category === category);
-            return (
-              <label key={category} className="m5-check">
-                <input
-                  type="checkbox"
-                  checked={current?.enabled ?? true}
-                  onChange={(e) => void togglePref(category, e.target.checked)}
-                />
-                <span>{t(`n.cat.${category}` as NotificationTextKey)}</span>
-              </label>
-            );
-          })
-        )}
-      </details>
 
       {canAnnounce ? (
         <p className="m5-muted">
