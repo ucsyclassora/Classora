@@ -25,6 +25,9 @@ export const en = {
     'The class member list is not available yet, so sharing by name is unavailable.',
   'notes.sharesNeedShared':
     'Set visibility to “Shared with named people” and save, then choose who can read it.',
+  'notes.noYear':
+    'There is no active academic year yet, so notes cannot be listed. Start one under Classroom.',
+  'notes.noYearCta': 'Open academic years',
   'notes.notWired': 'This feature is not connected to its data store yet. Please try again later.',
   'notes.error.persistence_not_wired':
     'This feature is not connected to its data store yet. Please try again later.',
@@ -59,6 +62,8 @@ export const my: Record<NotesKey, string> = {
   'notes.sharesNoCandidates': 'အတန်းဝင်စာရင်း မရရှိသေးသဖြင့် အမည်ဖြင့် မျှဝေ၍ မရသေးပါ။',
   'notes.sharesNeedShared':
     'မြင်နိုင်မှုကို "အမည်ရွေးထားသူများနှင့် မျှဝေမည်" သို့ ပြောင်းပြီး သိမ်းပါ၊ ထို့နောက် ဖတ်ခွင့်ပေးမည့်သူများကို ရွေးပါ။',
+  'notes.noYear': 'လက်ရှိ ပညာသင်နှစ် မရှိသေးသဖြင့် မှတ်စုများ မပြနိုင်ပါ။ Classroom ထဲတွင် ပညာသင်နှစ်တစ်ခု စတင်ပါ။',
+  'notes.noYearCta': 'ပညာသင်နှစ်များ ဖွင့်ရန်',
   'notes.notWired': 'ဤလုပ်ဆောင်ချက်ကို ဒေတာသိုလှောင်ရာနှင့် မချိတ်ဆက်ရသေးပါ။ နောက်မှ ထပ်ကြိုးစားပါ။',
   'notes.error.persistence_not_wired': 'ဤလုပ်ဆောင်ချက်ကို ဒေတာသိုလှောင်ရာနှင့် မချိတ်ဆက်ရသေးပါ။ နောက်မှ ထပ်ကြိုးစားပါ။',
   'notes.error.subject_year_mismatch': 'ဘာသာရပ်သည် ဤပညာသင်နှစ်နှင့် မသက်ဆိုင်ပါ။',

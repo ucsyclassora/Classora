@@ -19,7 +19,7 @@ export default async function NewNotePage({
   if (!rt.ok) return <NotesFailure code={rt.error.code} />;
   const requested = AcademicYearId.safeParse(first(sp.yearId));
   const yearId = requested.success ? requested.data : await rt.value.service.activeYearId();
-  if (yearId === null) return <NotesFailure code="NOT_FOUND" />;
+  if (yearId === null) return <NotesFailure code="NO_ACTIVE_YEAR" />;
   return (
     <NoteEditor
       note={null}

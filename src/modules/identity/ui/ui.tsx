@@ -14,10 +14,8 @@ export function AuthCard(props: { title: string; children: ReactNode }) {
             {props.title}
           </h1>
         </div>
-        <div className={styles.authBody}>
-          {props.children}
-          <AboutLink />
-        </div>
+        <AboutLink />
+        <div className={styles.authBody}>{props.children}</div>
       </section>
     </main>
   );

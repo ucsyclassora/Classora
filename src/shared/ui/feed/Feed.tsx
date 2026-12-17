@@ -22,14 +22,24 @@ interface State {
   generation: number;
 }
 
+/** Last first page of the feed: shown at once on the next visit while a fresh copy loads (see AppBoot). */
+let feedCache: { items: FeedItem[]; nextCursor: string | null } | null = null;
+
+/** Fills the cache right after sign-in so Home does not open on a loader. */
+export async function warmFeed(): Promise<void> {
+  const r = await classoraApi.feed();
+  if (r.ok) feedCache = { items: r.data, nextCursor: r.nextCursor };
+}
+
 export function Feed(props: { api?: ClassoraApi }) {
   const api = props.api ?? classoraApi;
   const { t } = useLocale();
   const canCreate = useViewer()?.permissions.includes('announcements.manage') ?? false;
+  const cached = props.api === undefined ? feedCache : null;
   const [state, setState] = useState<State>({
-    status: 'loading',
-    items: [],
-    nextCursor: null,
+    status: cached === null ? 'loading' : 'ready',
+    items: cached?.items ?? [],
+    nextCursor: cached?.nextCursor ?? null,
     errorKey: null,
     generation: 0,
   });
@@ -45,6 +55,7 @@ export function Feed(props: { api?: ClassoraApi }) {
     const r = await api.feed();
     if (mine !== request.current) return;
     setBusy(false);
+    if (r.ok && api === classoraApi) feedCache = { items: r.data, nextCursor: r.nextCursor };
     setState((s) =>
       r.ok
         ? {

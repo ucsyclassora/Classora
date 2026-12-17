@@ -169,6 +169,7 @@
   "upload.reason.drive": "Your Google Drive is not connected.",
   "upload.reason.owner": "The class Google Drive is not connected. Ask the Owner to connect Drive.",
   "upload.reason.notAllowed": "You cannot upload this way here.",
+  "upload.reason.noneAllowed": "Uploads need an active academic year and the right permission. Ask the Owner to start an academic year under Classroom.",
   "upload.connectCta": "Connect Google Drive",
   "upload.unavailable": "Uploading is not available right now",
   "upload.limits": "Up to {size} per file",

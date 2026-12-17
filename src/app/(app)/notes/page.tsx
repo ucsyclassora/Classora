@@ -24,7 +24,7 @@ export default async function NotesPage({
   const { ctx, service } = rt.value;
   const requested = AcademicYearId.safeParse(first(sp.yearId));
   const yearId = requested.success ? requested.data : await service.activeYearId();
-  if (yearId === null) return <NotesFailure code="NOT_FOUND" />;
+  if (yearId === null) return <NotesFailure code="NO_ACTIVE_YEAR" />;
   const scopeParam = first(sp.scope);
   const scope = NOTE_SCOPES.find((s) => s === scopeParam) ?? 'mine';
   const list = await service.list(ctx, { academicYearId: yearId, scope, page: { limit: 50 } });

@@ -151,25 +151,25 @@ export function FilesPage(props: FilesPageProps) {
           <PermissionDenied message={t('err.auth.forbidden')} />
         ) : (
           <>
-{path.length > 1 ? (
-            <nav aria-label={t('files.folders')}>
-              <ol className={styles.crumbs}>
-                {path.map((c, i) => (
-                  <li key={c.id ?? 'root'}>
-                    {i > 0 ? <span aria-hidden="true">/ </span> : null}
-                    <button
-                      type="button"
-                      className={styles.crumb}
-                      aria-current={i === path.length - 1 ? 'page' : undefined}
-                      onClick={() => setPath(path.slice(0, i + 1))}
-                    >
-                      {c.id === undefined ? t('files.root') : c.name}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-) : null}
+            {path.length > 1 ? (
+              <nav aria-label={t('files.folders')}>
+                <ol className={styles.crumbs}>
+                  {path.map((c, i) => (
+                    <li key={c.id ?? 'root'}>
+                      {i > 0 ? <span aria-hidden="true">/ </span> : null}
+                      <button
+                        type="button"
+                        className={styles.crumb}
+                        aria-current={i === path.length - 1 ? 'page' : undefined}
+                        onClick={() => setPath(path.slice(0, i + 1))}
+                      >
+                        {c.id === undefined ? t('files.root') : c.name}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            ) : null}
 
             <section className={styles.card} aria-labelledby="files-folders-h">
               <div className={styles.header}>

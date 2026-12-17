@@ -85,11 +85,11 @@ export async function LoginPage(props: { login: FormAction; searchParams: Search
           { name: 'rememberMe', label: t('auth.login.remember'), type: 'checkbox' },
         ]}
       />
-      <div className={s.row}>
-        <a className={s.link} href={ROUTES.forgotPassword}>
+      <div className={s.authLinks}>
+        <a className={s.authLink} href={ROUTES.forgotPassword}>
           {t('auth.login.forgot')}
         </a>
-        <a className={s.link} href={ROUTES.register}>
+        <a className={s.authLink} href={ROUTES.register}>
           {t('auth.login.create')}
         </a>
       </div>
@@ -134,7 +134,7 @@ export async function RegisterPage(props: { register: FormAction }) {
           },
         ]}
       />
-      <a className={s.link} href={ROUTES.login}>
+      <a className={s.authLink} href={ROUTES.login}>
         {t('auth.register.have_account')}
       </a>
     </AuthCard>
@@ -160,7 +160,7 @@ export async function CheckEmailPage(props: { resend: FormAction }) {
           },
         ]}
       />
-      <a className={`${s.link} cl-back`} href={ROUTES.login}>
+      <a className={s.authLink} href={ROUTES.login}>
         {t('auth.back_to_login')}
       </a>
     </AuthCard>
@@ -186,7 +186,7 @@ export async function ForgotPasswordPage(props: { forgot: FormAction }) {
           },
         ]}
       />
-      <a className={`${s.link} cl-back`} href={ROUTES.login}>
+      <a className={s.authLink} href={ROUTES.login}>
         {t('auth.back_to_login')}
       </a>
     </AuthCard>
@@ -204,7 +204,7 @@ export async function ResetPasswordPage(props: { reset: FormAction }) {
         <p role="alert" className={s.error}>
           {t('auth.link_invalid')}
         </p>
-        <a className={s.link} href={ROUTES.forgotPassword}>
+        <a className={s.authLink} href={ROUTES.forgotPassword}>
           {t('auth.forgot.submit')}
         </a>
       </AuthCard>
@@ -358,13 +358,18 @@ export async function MyAccountPage(props: {
         {permissions.length === 0 ? (
           <p className={s.muted}>{t('me.permissions_none')}</p>
         ) : (
-          <ul className={s.row} aria-label={t('me.permissions')}>
-            {permissions.map((p) => (
-              <li key={p} style={{ listStyle: 'none' }}>
-                <Badge>{permissionLabel(p, locale)}</Badge>
-              </li>
-            ))}
-          </ul>
+          <details className={s.disclosure}>
+            <summary>
+              <span>{`${t('me.permissions_show')} (${permissions.length})`}</span>
+            </summary>
+            <ul className={s.row} aria-label={t('me.permissions')}>
+              {permissions.map((p) => (
+                <li key={p} style={{ listStyle: 'none' }}>
+                  <Badge>{permissionLabel(p, locale)}</Badge>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </PageSection>
       <PageSection title={t('me.sessions')}>

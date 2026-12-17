@@ -12,6 +12,7 @@ import {
 } from '@/shared/contracts';
 import { formatInstant } from '@/shared/i18n';
 import { Dialog, EmptyState, ErrorState, Segment, useLocale } from '@/shared/ui';
+import { PlusIcon } from '@/shared/ui/icons';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/shared/ui/icons';
 import { calendarErrorText, useCalendarText } from '../i18n';
 import { Reminder as ReminderSchema, type Reminder, type RsvpValue } from '../schemas';
@@ -267,7 +268,10 @@ export function CalendarScreen(props: {
                 className={classes}
                 aria-pressed={d === selected}
                 aria-label={`${d}${list.length > 0 ? `, ${list.length}` : ''}`}
-                onClick={() => setSelected(d)}
+                onClick={() => {
+                  if (canManage && d === selected) setForm({ event: null });
+                  else setSelected(d);
+                }}
               >
                 <span>{Number(d.slice(8))}</span>
                 {list.slice(0, 2).map((e) => (
@@ -285,7 +289,22 @@ export function CalendarScreen(props: {
         </div>
       </Segment>
 
-      <Segment title={t('cal.agenda', { date: selected })} level={2}>
+      <Segment
+        title={t('cal.agenda', { date: selected })}
+        level={2}
+        tools={
+          canManage ? (
+            <button
+              type="button"
+              className="cl-btn cl-btn--sm"
+              onClick={() => setForm({ event: null })}
+            >
+              <PlusIcon size={16} />
+              <span className="cl-btn__label">{t('cal.new')}</span>
+            </button>
+          ) : undefined
+        }
+      >
         {dayEvents.length === 0 && events !== null ? (
           <EmptyState title={t('cal.noEvents')} />
         ) : null}

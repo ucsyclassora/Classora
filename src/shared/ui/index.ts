@@ -18,3 +18,4 @@ export { HomeDashboard } from './feed/HomeDashboard';
 export { AboutLink, NotFoundView, PageError, SkipLink } from './pages';
 export { AboutView } from './AboutView';
 export { Segment } from './Segment';
+export { TabPanels, type TabDef } from './TabPanels';

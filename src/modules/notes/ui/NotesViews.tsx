@@ -40,6 +40,17 @@ export function NotesFailure(props: { code: string }) {
   )
     return <PermissionDenied />;
   if (props.code === 'SERVICE_UNAVAILABLE') return <ErrorState message={t('notes.notWired')} />;
+  if (props.code === 'NO_ACTIVE_YEAR')
+    return (
+      <EmptyState
+        title={t('notes.noYear')}
+        action={
+          <a className="cl-btn cl-btn--sm" href="/classroom?tab=years">
+            {t('notes.noYearCta')}
+          </a>
+        }
+      />
+    );
   return <ErrorState />;
 }
 

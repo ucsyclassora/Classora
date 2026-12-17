@@ -2,6 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { BrandLogo } from './BrandLogo';
+import { InfoIcon } from './icons';
 import { useLocale } from './LocaleProvider';
 
 export function SkipLink() {
@@ -16,8 +17,8 @@ export function SkipLink() {
 export function AboutLink() {
   const { t } = useLocale();
   return (
-    <Link href="/about" className="cl-aboutlink">
-      {t('nav.about')}
+    <Link href="/about" className="cl-aboutlink" aria-label={t('nav.about')} title={t('nav.about')}>
+      <InfoIcon size={20} />
     </Link>
   );
 }

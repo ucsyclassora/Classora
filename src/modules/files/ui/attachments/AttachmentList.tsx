@@ -56,9 +56,7 @@ export function BoundRows(props: { state: ReturnType<typeof useAttachments>; edi
   const { load, busy, error, reload, detach } = props.state;
   return (
     <>
-      {load.s === 'loading' ? (
-        <LoadingState compact />
-      ) : null}
+      {load.s === 'loading' ? <LoadingState compact /> : null}
       {load.s === 'error' ? (
         <div role="alert">
           <p className="cl-error">{t(load.key)}</p>

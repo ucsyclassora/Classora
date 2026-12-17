@@ -2259,3 +2259,378 @@ textarea {
   );
   box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
+
+/* ======================================================================================================
+   v5: desktop shell (sidebar with brand + account, header with page title), profile panel, instant tabs,
+   liquid-glass polish
+   ====================================================================================================== */
+
+.cl-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--color-primary-contrast);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-teal));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+/* Profile panel: lives in <body> (see UserMenu), so it blurs what is really behind it */
+.cl-usermenu__panel {
+  position: fixed;
+  z-index: 70;
+  display: grid;
+  gap: 12px;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 16%), transparent 45%),
+    color-mix(in srgb, var(--color-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    0 24px 60px rgb(0 0 0 / 28%);
+  animation: cl-pop 0.32s cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  transform-origin: top right;
+}
+@keyframes cl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+}
+.cl-usermenu__who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.cl-usermenu__who .cl-avatar {
+  width: 44px;
+  height: 44px;
+}
+.cl-usermenu__text {
+  display: grid;
+  min-width: 0;
+}
+.cl-usermenu__text p,
+.cl-usermenu__text strong,
+.cl-usermenu__text small {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl-usermenu__name {
+  font-weight: 700;
+}
+.cl-usermenu__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cl-usermenu__row > * {
+  min-width: 0;
+}
+.cl-usermenu__row .cl-menulink,
+.cl-usermenu__row .cl-logoutform button {
+  width: 100%;
+  justify-content: center;
+}
+.cl-usermenu__prefs {
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+.cl-usermenu__prefs .cl-prefs {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.cl-usermenu__prefs .cl-choice {
+  width: 100%;
+}
+
+/* Desktop shell */
+.cl-sidenav__brand,
+.cl-sidenav__user,
+.cl-topbar__title {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .cl-sidenav {
+    gap: 4px;
+    padding: 20px 14px 14px;
+    border: 0;
+    border-right: 1px solid var(--edge);
+    border-radius: 0;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 10%), transparent 30%),
+      color-mix(in srgb, var(--color-surface) 80%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+    box-shadow: none;
+  }
+  .cl-sidenav__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 6px 18px;
+    color: var(--color-text);
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+  .cl-sidenav__user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding: 10px;
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--color-surface-2) 55%, transparent);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .cl-sidenav__user:hover {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+  .cl-sidenav__user small {
+    color: var(--color-text-muted);
+  }
+  .cl-sidenav .cl-navlink {
+    min-height: 44px;
+    border-radius: 14px;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    background: transparent;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .cl-sidenav .cl-navlink:hover {
+    background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+    color: var(--color-text);
+  }
+  .cl-sidenav .cl-navlink:active {
+    transform: scale(0.97);
+  }
+  .cl-sidenav .cl-navlink[aria-current='page'] {
+    color: var(--color-primary-contrast);
+    background: linear-gradient(
+      135deg,
+      var(--color-primary),
+      color-mix(in srgb, var(--color-primary) 55%, var(--color-teal))
+    );
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 30%),
+      0 8px 20px color-mix(in srgb, var(--color-primary) 32%, transparent);
+  }
+  .cl-navgroup__title {
+    color: var(--color-text-muted);
+  }
+
+  .cl-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0;
+    height: var(--topbar-h);
+    padding: 0 28px;
+    border: 0;
+    border-bottom: 1px solid var(--edge);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    box-shadow: none;
+  }
+  .cl-topbar .cl-brandlink {
+    display: none;
+  }
+  .cl-topbar__title {
+    display: block;
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cl-main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+  }
+}
+
+/* Classroom tabs: instant, with a sliding liquid thumb */
+.cl-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 0;
+  overflow: hidden;
+}
+.cl-tabs__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n, 3));
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    color-mix(in srgb, var(--color-primary) 55%, var(--color-teal))
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 6px 16px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.5s cubic-bezier(0.34, 1.35, 0.5, 1);
+}
+.cl-tabs__tab {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.cl-tabs__tab[aria-selected='true'] {
+  color: var(--color-primary-contrast);
+  background: transparent;
+  box-shadow: none;
+}
+.cl-tabpanel {
+  display: grid;
+  gap: var(--seg-gap, 14px);
+  animation: cl-fade 0.3s ease both;
+}
+.cl-tabpanel[hidden] {
+  display: none;
+}
+@keyframes cl-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.cl-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  font-size: 0.92rem;
+}
+
+/* Liquid glass: specular top light, soft inner edge, saturated blur, springy press */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      38% 34% at 18% 20%,
+      color-mix(in srgb, var(--color-primary) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      34% 32% at 85% 78%,
+      color-mix(in srgb, var(--color-teal) 20%, transparent),
+      transparent 70%
+    );
+  filter: blur(30px);
+  animation: cl-drift 26s ease-in-out infinite alternate;
+}
+@keyframes cl-drift {
+  to {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+  }
+}
+.cl-segment,
+.cl-tabs,
+.cl-loading__pill,
+.cl-dialog:not(.cl-dialog--mini) {
+  background-image: linear-gradient(165deg, rgb(255 255 255 / 14%), transparent 42%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow:
+    var(--seg-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    inset 0 -1px 0 rgb(0 0 0 / 6%);
+}
+.cl-btn:not(.cl-btn--ghost):not(.cl-btn--danger) {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 24%), transparent 55%, rgb(0 0 0 / 10%)),
+    linear-gradient(
+      135deg,
+      var(--color-primary),
+      color-mix(in srgb, var(--color-primary) 55%, var(--color-teal))
+    );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    0 6px 16px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+.cl-btn,
+.cl-iconbtn,
+.cl-menulink {
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s,
+    background-color 0.2s;
+}
+.cl-btn:not(:disabled):hover,
+.cl-iconbtn:hover {
+  transform: translateY(-1px);
+}
+.cl-btn:not(:disabled):active,
+.cl-iconbtn:active,
+.cl-menulink:active {
+  transform: scale(0.95);
+}
+.cl-btn--ghost,
+.cl-iconbtn {
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .cl-usermenu__panel,
+  .cl-tabpanel {
+    animation: none;
+  }
+  .cl-tabs__thumb,
+  .cl-btn,
+  .cl-iconbtn {
+    transition: none;
+  }
+}
+
+/* Language and theme live only in the profile panel (one place, at every width) */
+.cl-topbar__prefs {
+  display: none !important;
+}
+.cl-usermenu__prefs {
+  display: block !important;
+}

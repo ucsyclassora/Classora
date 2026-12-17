@@ -96,6 +96,11 @@ export function UploadBox(props: UploadBoxProps) {
   const sharing =
     options.s === 'ready' ? effectiveSharing(options.data, chosen, allowedSharings) : null;
   const needsSubject = sharing === 'subject' && subjectId === undefined;
+  // Every choice refused for the same reason (usually: no active academic year yet) is one notice, not three errors.
+  const noneAllowed =
+    options.s === 'ready' &&
+    visible.length > 0 &&
+    visible.every((o) => !o.enabled && o.disabledReason === 'NOT_ALLOWED');
   const offersSubject = visible.some((o) => o.sharing === 'subject');
 
   useEffect(() => {
@@ -143,7 +148,12 @@ export function UploadBox(props: UploadBoxProps) {
           </button>
         </div>
       ) : null}
-      {options.s === 'ready' && !props.fixedSharing ? (
+      {noneAllowed ? (
+        <p role="status" className="cl-notice">
+          {t('upload.reason.noneAllowed')}
+        </p>
+      ) : null}
+      {options.s === 'ready' && !props.fixedSharing && !noneAllowed ? (
         <fieldset className="cl-options">
           <legend>{t('upload.sharing')}</legend>
           {visible.map((o) => (
@@ -172,7 +182,7 @@ export function UploadBox(props: UploadBoxProps) {
           ))}
         </fieldset>
       ) : null}
-      {options.s === 'ready' && props.fixedSharing && sharing === null ? (
+      {options.s === 'ready' && props.fixedSharing && sharing === null && !noneAllowed ? (
         <p role="alert" className="cl-error">
           {t(REASONS[visible.find((o) => !o.enabled)?.disabledReason ?? 'NOT_ALLOWED'])}
         </p>
@@ -228,7 +238,7 @@ export function UploadBox(props: UploadBoxProps) {
           }}
         />
         <span>{t('upload.drop')}</span>
-        {options.s === 'ready' && !ready ? (
+        {options.s === 'ready' && !ready && !noneAllowed ? (
           <strong className="cl-error">
             {needsSubject
               ? t('upload.chooseSubject')

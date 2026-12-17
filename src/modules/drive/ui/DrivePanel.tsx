@@ -124,7 +124,7 @@ export function DrivePanel(props: DrivePanelProps) {
           {resultText}
         </p>
       ) : null}
-      {load.s === 'loading' ? <LoadingState /> : null}
+      {load.s === 'loading' ? <LoadingState compact /> : null}
       {load.s === 'denied' ? <PermissionDenied message={t('derr.auth.forbidden')} /> : null}
       {load.s === 'error' ? <ErrorState message={t('derr.generic')} onRetry={refresh} /> : null}
       {load.s === 'ready' ? (

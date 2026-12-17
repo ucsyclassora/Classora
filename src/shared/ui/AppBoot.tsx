@@ -1,6 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { warmFeed } from './feed/Feed';
 import { visibleNav } from './shell/nav';
 
 /** Preloads the menu pages on entry and reloads after a new deployment. */
@@ -9,6 +10,7 @@ export function AppBoot(props: { permissions: Parameters<typeof visibleNav>[0] }
   const { permissions } = props;
   useEffect(() => {
     for (const { href } of visibleNav(permissions)) router.prefetch(href);
+    void warmFeed();
   }, [router, permissions]);
   // plain <a> links would reload the whole app (and replay the splash): route them on the client
   useEffect(() => {

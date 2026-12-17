@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import type { AcademicYear, AppError, AuthContext, Locale, UserId } from '@/shared/contracts';
 import { CLASSROOM_TIMEZONE } from '@/shared/contracts';
-import { EmptyState, ErrorState, PermissionDenied, Segment } from '@/shared/ui';
+import { EmptyState, ErrorState, PermissionDenied, Segment, TabPanels } from '@/shared/ui';
 import { getIdentityRuntime } from '@/modules/identity';
 import type { FormAction } from '../action-result';
 import type { ClassroomRuntime } from '../runtime-types';
@@ -70,91 +70,89 @@ export async function ClassroomPage(props: {
   ]);
   if (!room.ok) return failed(t, room.error);
   const active = years.ok ? years.value.find((y) => y.status === 'active') : undefined;
-  const tabs: readonly { id: ClassroomTab; label: string }[] = [
-    { id: 'overview', label: t('cr.tab.overview') },
-    { id: 'subjects', label: t('cr.overview.subjects_link') },
-    { id: 'years', label: t('cr.overview.years_link') },
-  ];
+  const overview = (
+    <>
+      <PageSection title={t('cr.overview.active_year')}>
+        {active ? (
+          <p className={s.row}>
+            <strong>{active.label}</strong>
+            <Badge>{yearStatusLabel(t, active)}</Badge>
+            <span className={s.muted}>{dates(active, locale)}</span>
+          </p>
+        ) : (
+          <p className={s.muted}>{t('cr.overview.no_active_year')}</p>
+        )}
+      </PageSection>
+      {ctx.permissions.has('classroom.manage') ? (
+        <PageSection title={t('cr.overview.settings')}>
+          <ActionForm
+            action={props.updateClassroom}
+            submitLabel={t('cr.save')}
+            fields={[
+              {
+                name: 'name',
+                label: t('cr.overview.name'),
+                type: 'text',
+                required: true,
+                maxLength: 120,
+                defaultValue: room.value.name,
+              },
+              {
+                name: 'description',
+                label: t('cr.overview.description'),
+                type: 'textarea',
+                maxLength: 2000,
+                defaultValue: room.value.description ?? '',
+              },
+              {
+                name: 'defaultTimezone',
+                label: t('cr.overview.timezone'),
+                type: 'text',
+                required: true,
+                maxLength: 64,
+                defaultValue: room.value.defaultTimezone,
+                hint: CLASSROOM_TIMEZONE,
+              },
+              {
+                name: 'defaultLocale',
+                label: t('cr.overview.locale'),
+                type: 'select',
+                defaultValue: room.value.defaultLocale,
+                options: [
+                  { value: 'en', label: t('locale.en') },
+                  { value: 'my', label: t('locale.my') },
+                ],
+              },
+            ]}
+          />
+        </PageSection>
+      ) : null}
+    </>
+  );
   return (
     <div className="cl-page">
       <Segment tone="page" level={1} title={room.value.name}>
         {room.value.description ? <p className={s.muted}>{room.value.description}</p> : undefined}
       </Segment>
-      <nav className="cl-tabs" aria-label={t('cr.overview.title')}>
-        {tabs.map((tab) => (
-          <a
-            key={tab.id}
-            href={TAB_HREF[tab.id]}
-            className="cl-tabs__tab"
-            aria-current={tab.id === props.tab ? 'page' : undefined}
-          >
-            {tab.label}
-          </a>
-        ))}
-      </nav>
-      {props.tab === 'overview' ? (
-        <>
-          <PageSection title={t('cr.overview.active_year')}>
-            {active ? (
-              <p className={s.row}>
-                <strong>{active.label}</strong>
-                <Badge>{yearStatusLabel(t, active)}</Badge>
-                <span className={s.muted}>{dates(active, locale)}</span>
-              </p>
-            ) : (
-              <p className={s.muted}>{t('cr.overview.no_active_year')}</p>
-            )}
-          </PageSection>
-          {ctx.permissions.has('classroom.manage') ? (
-            <PageSection title={t('cr.overview.settings')}>
-              <ActionForm
-                action={props.updateClassroom}
-                submitLabel={t('cr.save')}
-                fields={[
-                  {
-                    name: 'name',
-                    label: t('cr.overview.name'),
-                    type: 'text',
-                    required: true,
-                    maxLength: 120,
-                    defaultValue: room.value.name,
-                  },
-                  {
-                    name: 'description',
-                    label: t('cr.overview.description'),
-                    type: 'textarea',
-                    maxLength: 2000,
-                    defaultValue: room.value.description ?? '',
-                  },
-                  {
-                    name: 'defaultTimezone',
-                    label: t('cr.overview.timezone'),
-                    type: 'text',
-                    required: true,
-                    maxLength: 64,
-                    defaultValue: room.value.defaultTimezone,
-                    hint: CLASSROOM_TIMEZONE,
-                  },
-                  {
-                    name: 'defaultLocale',
-                    label: t('cr.overview.locale'),
-                    type: 'select',
-                    defaultValue: room.value.defaultLocale,
-                    options: [
-                      { value: 'en', label: t('locale.en') },
-                      { value: 'my', label: t('locale.my') },
-                    ],
-                  },
-                ]}
-              />
-            </PageSection>
-          ) : null}
-        </>
-      ) : null}
-      {props.tab === 'subjects' ? (
-        <SubjectsTab rt={rt} ctx={ctx} years={years} createSubject={props.createSubject} />
-      ) : null}
-      {props.tab === 'years' ? <YearsTab rt={rt} ctx={ctx} createYear={props.createYear} /> : null}
+      <TabPanels
+        label={t('cr.overview.title')}
+        initial={props.tab}
+        tabs={[
+          { id: 'overview', label: t('cr.tab.overview'), content: overview },
+          {
+            id: 'subjects',
+            label: t('cr.overview.subjects_link'),
+            content: (
+              <SubjectsTab rt={rt} ctx={ctx} years={years} createSubject={props.createSubject} />
+            ),
+          },
+          {
+            id: 'years',
+            label: t('cr.overview.years_link'),
+            content: <YearsTab rt={rt} ctx={ctx} createYear={props.createYear} />,
+          },
+        ]}
+      />
     </div>
   );
 }

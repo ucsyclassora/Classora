@@ -169,6 +169,7 @@
   "upload.reason.drive": "သင်၏ Google Drive ချိတ်ဆက်မထားပါ။",
   "upload.reason.owner": "အတန်း၏ Google Drive ချိတ်ဆက်မထားပါ။ ပိုင်ရှင်ကို ချိတ်ဆက်ပေးရန် ပြောပါ။",
   "upload.reason.notAllowed": "ဤနေရာတွင် ဤနည်းဖြင့် တင်ခွင့် မရှိပါ။",
+  "upload.reason.noneAllowed": "ဖိုင်တင်ရန် လက်ရှိ ပညာသင်နှစ်နှင့် လိုအပ်သော ခွင့်ပြုချက် လိုအပ်ပါသည်။ Classroom ထဲတွင် ပညာသင်နှစ်တစ်ခု စတင်ရန် ပိုင်ရှင်ကို ပြောပါ။",
   "upload.connectCta": "Google Drive ချိတ်ဆက်ရန်",
   "upload.unavailable": "ယခု ဖိုင်တင်၍ မရသေးပါ",
   "upload.limits": "ဖိုင်တစ်ခုလျှင် အများဆုံး {size}",
