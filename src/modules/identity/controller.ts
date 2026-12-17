@@ -35,7 +35,12 @@ export function createIdentityController(rt: IdentityRuntime) {
         },
         await rt.requestMeta(),
       );
-      return toActionResult(r, { redirectTo: ROUTES.checkEmail });
+      if (!r.ok) return failure(r.error);
+      // With "Confirm email" off, sign-up already creates a session: go straight to the waiting page.
+      return {
+        ok: true,
+        redirectTo: r.value.confirmationRequired ? ROUTES.checkEmail : ROUTES.accountStatus,
+      };
     },
 
     async login(form: FormData, next: string | null): Promise<ActionResult> {

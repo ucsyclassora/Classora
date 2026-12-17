@@ -94,6 +94,8 @@ export function notificationHref(n: Notification): string | null {
   if (n.type === 'announcement') return '/';
   if (n.entityId === null) return null;
   switch (n.type) {
+    case 'account.requested':
+      return '/admin/identity/accounts';
     case 'message.new':
       return `/chat?c=${encodeURIComponent(n.entityId)}`;
     case 'event.created':
@@ -315,7 +317,11 @@ export function NotificationsScreen(props: {
           {prefs === null ? (
             <LoadingState />
           ) : (
-            NOTIFICATION_TYPES.map((category) => {
+            NOTIFICATION_TYPES.filter(
+              // Only people who can approve accounts are offered this category.
+              (c) =>
+                c !== 'account.requested' || props.viewer.permissions.includes('accounts.approve'),
+            ).map((category) => {
               const current = prefs.find((p) => p.category === category);
               return (
                 <label key={category} className="m5-check">

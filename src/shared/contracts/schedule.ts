@@ -30,6 +30,7 @@ export const CreateReminder = z
 export type CreateReminder = z.infer<typeof CreateReminder>;
 
 export const NOTIFICATION_TYPES = [
+  'account.requested',
   'account.approved',
   'account.rejected',
   'account.suspended',

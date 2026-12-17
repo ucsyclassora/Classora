@@ -25,6 +25,7 @@ import type { AccountRecord } from '../domain/types';
 import type { IdentityRuntime } from '../runtime-types';
 import { getIdentityRuntime } from '../server';
 import { ActionForm } from './ActionForm';
+import { ApprovalWatcher } from './ApprovalWatcher';
 import { errorMessageKey, type IdentityKey, type IdentityTranslator } from './messages';
 import { getServerT } from './server-locale';
 import { AuthCard, Badge, PageSection, identityStyles as s } from './ui';
@@ -309,6 +310,7 @@ export async function AccountStatusPage(props: { updateProfile: FormAction; logo
         <p>
           <Badge>{t(`status.${ctx.accountStatus}`)}</Badge>
         </p>
+        {key === 'pending' ? <ApprovalWatcher /> : null}
         {key === 'pending' ? (
           <PageSection title={t('me.title')}>
             <ProfileForm account={me.value.profile} pending update={props.updateProfile} t={t} />

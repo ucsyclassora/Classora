@@ -1,3 +1,4 @@
+import { appError } from '@/shared/contracts';
 import { describe, expect, it } from 'vitest';
 import type { AppError, Result } from '@/shared/contracts';
 import { createIdentityTestKit, type IdentityTestKit } from './testing';
@@ -65,11 +66,11 @@ describe('registration (I-1)', () => {
     );
   });
 
-  it('does not reveal whether an address is already registered', async () => {
+  it('tells the person when Supabase reports the address as already registered', async () => {
     const kit = createIdentityTestKit();
-    const first = await kit.service.register(valid, META);
-    const second = await kit.service.register(valid, META);
-    expect(second).toEqual(first);
+    kit.auth.signUp = () => Promise.resolve({ ok: false, error: appError('CONFLICT', 'conflict') });
+    const r = await kit.service.register(valid, META);
+    expect(codeOf(r)).toBe('CONFLICT');
   });
 
   it('is rate limited per client address (5 per hour)', async () => {

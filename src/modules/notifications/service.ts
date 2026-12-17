@@ -56,6 +56,7 @@ export interface AnnouncementResult {
 /** Allow-list per type. Anything not listed here can never be stored in a notification (D-024). */
 const empty = z.object({}).strict();
 const PAYLOADS: Record<NotificationType, z.ZodTypeAny> = {
+  'account.requested': empty,
   'account.approved': empty,
   'account.rejected': empty,
   'account.suspended': empty,

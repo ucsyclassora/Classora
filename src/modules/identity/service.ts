@@ -138,9 +138,10 @@ export function createIdentityService(deps: IdentityServiceDeps) {
         displayName: parsed.data.displayName,
         captchaToken: parsed.data.captchaToken,
       });
-      // Non-enumerating: an already-registered address looks exactly like a fresh sign-up.
+      // Supabase reports this only when "Confirm email" is off. A fresh sign-up is signed in at once, so the two
+      // cases can no longer look alike; say what happened instead of sending the person to wait for nothing.
       if (!created.ok && created.error.code === 'CONFLICT')
-        return ok({ confirmationRequired: true });
+        return err(appError('CONFLICT', 'identity.error.email_taken'));
       return created;
     },
 

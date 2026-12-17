@@ -64,7 +64,7 @@ const en = {
 
   'onboarding.pending.title': 'Waiting for approval',
   'onboarding.pending.body':
-    'Your email is confirmed. An administrator will review your account. You will be able to enter the classroom once it is approved.',
+    'Your request was sent to the class owner. Keep this page open: it will enter the classroom by itself once you are approved.',
   'onboarding.rejected.title': 'Registration not approved',
   'onboarding.rejected.body':
     'Your registration was not approved. If you think this is a mistake, please contact the classroom administrators.',
@@ -127,6 +127,7 @@ const en = {
   'identity.error.owner_protected': 'The Owner account cannot be changed this way.',
   'identity.error.transition_not_allowed':
     'This account cannot move to that status from its current status.',
+  'identity.error.email_taken': 'This email is already registered. Please sign in instead.',
   'identity.error.already_has_role': 'The account already has this role.',
   'identity.error.only_approved_appointed': 'Only approved accounts can be appointed.',
   'identity.error.admins_only_delegation': 'Permissions can only be delegated to Admins.',
@@ -221,7 +222,7 @@ const my: Record<IdentityMessageKey, string> = {
 
   'onboarding.pending.title': 'အတည်ပြုချက် စောင့်ဆိုင်းနေသည်',
   'onboarding.pending.body':
-    'သင့်အီးမေးလ်ကို အတည်ပြုပြီးပါပြီ။ အက်ဒမင်က သင့်အကောင့်ကို စစ်ဆေးပါမည်။ အတည်ပြုပြီးပါက စာသင်ခန်းထဲသို့ ဝင်ရောက်နိုင်ပါမည်။',
+    'သင့်တောင်းဆိုမှုကို Owner ထံ ပို့ပြီးပါပြီ။ ဤစာမျက်နှာကို ဖွင့်ထားပါ။ အတည်ပြုပြီးသည်နှင့် စာသင်ခန်းထဲသို့ အလိုအလျောက် ဝင်ပါမည်။',
   'onboarding.rejected.title': 'စာရင်းသွင်းမှုကို အတည်မပြုပါ',
   'onboarding.rejected.body':
     'သင့်စာရင်းသွင်းမှုကို အတည်မပြုခဲ့ပါ။ မှားယွင်းမှုဖြစ်သည်ဟု ယူဆပါက စာသင်ခန်း အက်ဒမင်များကို ဆက်သွယ်ပါ။',
@@ -280,6 +281,7 @@ const my: Record<IdentityMessageKey, string> = {
 
   'identity.error.owner_protected': 'ပိုင်ရှင်၏ အကောင့်ကို ဤနည်းဖြင့် ပြောင်း၍ မရပါ။',
   'identity.error.transition_not_allowed': 'လက်ရှိအခြေအနေမှ ထိုအခြေအနေသို့ ဤအကောင့်ကို ပြောင်း၍ မရပါ။',
+  'identity.error.email_taken': 'ဤအီးမေးလ်ဖြင့် အကောင့်ရှိပြီးသားဖြစ်သည်။ အကောင့်ဝင်ပါ။',
   'identity.error.already_has_role': 'ဤအကောင့်တွင် ဤအဆင့်အတန်း ရှိပြီးသားဖြစ်သည်။',
   'identity.error.only_approved_appointed': 'အတည်ပြုပြီးသော အကောင့်များကိုသာ ခန့်အပ်နိုင်ပါသည်။',
   'identity.error.admins_only_delegation': 'ခွင့်ပြုချက်များကို အက်ဒမင်များအား သာ လွှဲအပ်နိုင်ပါသည်။',
