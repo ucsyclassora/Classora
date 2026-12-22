@@ -37,7 +37,7 @@ export type UpdateOwnProfile = z.infer<typeof UpdateOwnProfile>;
 export const RegisterRequest = z
   .object({
     email: z.string().email().max(254),
-    password: z.string().min(10).max(128),
+    password: z.string().min(8).max(128),
     displayName: z.string().min(1).max(80),
     captchaToken: z.string().optional(),
   })

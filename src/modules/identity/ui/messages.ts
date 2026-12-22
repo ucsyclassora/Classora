@@ -18,7 +18,7 @@ const en = {
 
   'auth.email': 'Email',
   'auth.password': 'Password',
-  'auth.password_hint': 'At least 10 characters',
+  'auth.password_hint': 'At least 8 characters',
   'auth.display_name': 'Display name',
   'auth.login.title': 'Sign in',
   'auth.login.submit': 'Sign in',
@@ -177,7 +177,7 @@ const my: Record<IdentityMessageKey, string> = {
 
   'auth.email': 'အီးမေးလ်',
   'auth.password': 'စကားဝှက်',
-  'auth.password_hint': 'အနည်းဆုံး ၁၀ လုံး',
+  'auth.password_hint': 'အနည်းဆုံး ၈ လုံး',
   'auth.display_name': 'ပြသမည့်အမည်',
   'auth.login.title': 'ဝင်ရောက်ရန်',
   'auth.login.submit': 'ဝင်ရောက်မည်',

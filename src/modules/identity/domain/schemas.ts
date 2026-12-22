@@ -9,7 +9,7 @@ import { ACCOUNT_STATUSES, PageQuery, ROLES, UserId } from '@/shared/contracts';
  */
 export const EmailAddress = z.string().trim().toLowerCase().email().max(254);
 /** Same bounds as the shared RegisterRequest password so every password entry point agrees. */
-export const NewPassword = z.string().min(10).max(128);
+export const NewPassword = z.string().min(8).max(128);
 
 export const LoginRequest = z
   .object({

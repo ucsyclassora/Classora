@@ -19,7 +19,7 @@ describe('ActionForm render (server-side smoke test)', () => {
               label: 'Password',
               type: 'password',
               required: true,
-              hint: 'At least 10 characters',
+              hint: 'At least 8 characters',
             },
             { name: 'rememberMe', label: 'Remember me', type: 'checkbox' },
             { name: 'to', label: '', type: 'hidden', defaultValue: 'approved' },
